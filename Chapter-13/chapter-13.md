@@ -173,12 +173,12 @@ In the builder, there is an iso_url and iso_checksum values that will retrieve i
 
 ```json
 {
-iso_checksum = "file:https://mirrors.edge.kernel.org/ubuntu-releases/22.04.3/SHA256SUMS"
+iso_checksum = "${var.iso_checksum}"
 iso_urls     = "${var.iso_url}"
 }
 ```
 
-This URL is the actual remote location of the install media which will be retrieved and cached into a directory named packer_cache. The iso file will be renamed with the iso_checksum. Subsequent packer_build commands will use this cached iso media. In Windows and MacOS you can define a central Environment variable called `PACKER_CACHE_DIR` to enable centralized iso caching.
+This URL is the actual remote location of the install media which will be retrieved and cached into a directory named packer_cache. The iso file will be renamed with the iso_checksum. Subsequent packer_build commands will use this cached iso media. In Windows and MacOS you can define an `environment variable` called `PACKER_CACHE_DIR` to enable centralized iso caching.
 
 ### Source Block
 
@@ -186,7 +186,7 @@ The source block takes two options, the type of virtual machine artifact you are
 
 ```json
 {
-source "virtualbox-iso" "ubuntu-24043-server"
+source "virtualbox-iso" "ubuntu-vanilla-server"
 }
 ```
 
@@ -204,7 +204,7 @@ boot_command = [
 }
 ```
 
-These remaining values are all the customizable settings you would configure in a manual install or via the Settings menu options. Code such as adding multiple disks or using uefi to book the system.
+These remaining values are all the customizable settings you would configure in a manual install or via the Settings menu options. Code such as adding multiple disks or using UEFI to boot the system.
 
 ```json
 {
@@ -225,7 +225,7 @@ These remaining values are all the customizable settings you would configure in 
   rtc_time_base           = "UTC"
   // https://www.virtualbox.org/manual/ch06.html
   nic_type                = "virtio"
-  iso_checksum = "file:https://mirrors.edge.kernel.org/ubuntu-releases/22.04.5/SHA256SUMS"
+  iso_checksum            = "${var.iso_checksum}"
   iso_urls                = "${var.iso_url}"
   shutdown_command        = "echo 'vagrant' | sudo -S shutdown -P now"
   // Username and passowrd configured in the subiquity/http/user-data file
@@ -251,7 +251,7 @@ The Build block is where you tell Packer what to build. You include the source b
 
 ```json
 build {
-  sources = ["source.virtualbox-iso.ubuntu-24043-server"]
+  sources = ["source.virtualbox-iso.ubuntu-vanilla-server"]
 
   provisioner "shell" {
     execute_command = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
@@ -266,7 +266,7 @@ Provisioner are tools that you can use to customize your machine image after the
 
 ```json
 build {
-sources = ["source.virtualbox-iso.ubuntu-24043-server"]
+sources = ["source.virtualbox-iso.ubuntu-vanilla-server"]
 
 provisioner "shell" {
   execute_command = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
@@ -282,9 +282,8 @@ provisioner "shell" {
   scripts          = ["../scripts/post_install_ubuntu_2404_vagrant.sh".
                       " ../scripts/install-webserver.sh",
                       " ../scripts/install-database.sh",
-                      " ../scripts/create-users.sh]
+                      " ../scripts/create-users.sh"]
   }
-}
 ```
 
 #### Post-processors
@@ -297,6 +296,13 @@ Once the Build step and Provision step are complete the last step (which is opti
 
 ```json
 post-processor "vagrant" {
+  keep_input_artifact = false
+  output = "../build/{{ .BuildName }}-${local.timestamp}.box"
+  }
+```
+
+```json
+post-processor "parallels" {
   keep_input_artifact = false
   output = "../build/{{ .BuildName }}-${local.timestamp}.box"
   }
@@ -396,7 +402,6 @@ When running `packer build` command Packer will cache the the install media--the
 #### When Packer Fails
 
 If any part of the Packer build step fails or generates and error, Packer will roll back and delete any artifacts it has created. It won't leave you with broken items. Sometimes Packer fails right on the last step without much of an error message.  In this case I recommend just re-run the packer build command. Upon completion, cd into the build directory that was created during the post-processor process and go back to the beginning of the Vagrant Tutorial and the section regarding using vagrant box add of custom boxes.
-
 
 ### Mitchel Hashimoto
 
