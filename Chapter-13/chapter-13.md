@@ -24,7 +24,15 @@ One of the main things that computers are good at is executing repetitive tasks.
 
 In the previous chapters we looked at deploying a WordPress blog server. We are now going to recreate this project by *automating*** all of the manual work we did and create the entire server OS and application via **automation**. To do this we will need to introduce two pieces of software: [Hashicorp Packer](https://developer.hashicorp.com/packer "webpage for Hashicorp Packer") for `OS artifact creation` and [Hashicorp Vault](https://developer.hashicorp.com/vault "webpage for Hashicorp Vault") for `secrets management`. These are the two main issues that automation brings about. Automation allows us to create large applications and automate the installation of Operating systems. It also introduces a concept of `Secrets Management` -- this being all your Tokens, Passwords, and Authentication Keys.
 
-### The Problem Packer Solves
+### History of Hashicorp
+
+![*Mitchell Hashimoto*](images/Chapter-13/people/mh.png "mitchell hashimoto")
+
+Beginning 2010, as students at the University of Washington, Mitchell Hashimoto and Armon Dadgar had a challenge. They wanted to develop web applications and they wanted to develop them in "production-like" environments. They didn't have access to server class hardware, but they had access to the type of computing via laptops and desktops. They also, at the time, had access to VirtualBox. They realized that a good majority of developers where using VirtualBox to run, build, and test systems on their local machines and laptops[^153]. 
+
+The hardest part of developing applications is not the application code, but getting the environment setup and deployed.  it was still a manual process. He and his company set out to solve this problem by developing Opensource software that would automate the creation of virtual machines. You can learn more about HashiCorp at this [HashiConf 2017 keynote presentation](https://www.youtube.com/watch?v=b6nn7vLdjo8&list=PL81sUbsFNc5Y-jbEC1y5BWenDoYscVv4t&t=0s&index=2 "Keynote presentation from Mitchell Hashimoto") from Mitchell Hashimoto.
+
+### Creating the Virtual Machine Image with Packer
 
 > *Packer is a tool for creating identical machine images for multiple platforms from a single source configuration.[^155]*
 
@@ -227,7 +235,7 @@ variable "iso_checksum" {
 
 #### Packer init section
 
-These remaining values are all the customizable settings you would configure in a manual install or via the Settings menu options.
+The first section of the `build template` tells Packer which plugins to retrieve and use. Here you detail the virtualization platform you are using and which platform is your `post-processor` target artifact.
 
 ```json
 locals { timestamp = regex_replace(timestamp(), "[- TZ:]", "") }
@@ -244,7 +252,13 @@ packer {
     }
   }
 }
+```
 
+#### Packer - Virtual Machine Settings
+
+These remaining values are all the customizable settings you would configure in a manual install or via the Settings menu options. The examples below are using VirtualBox.
+
+```json
 source "virtualbox-iso" "ubuntu-vanilla-server" {
     boot_command = [
         "e<wait>",
@@ -363,13 +377,15 @@ provisioner "shell" {
 }
 ```
 
-#### vboxmanage
+#### Custom Options
 
-This command allows you to issue custom VirtualBox commands from within Packer.
+Both Parallels and VirtualBox have an additional custom field where you can set options that are not included in the Packer plugins. For example, this command allows you to modify the initial network for a Virtual Machine in VirtualBox and in Parallels.
 
 ```json
 // Change forced by https://github.com/hashicorp/packer/issues/12118
 vboxmanage = [["modifyvm", "{{.Name}}", "--nat-localhostreachable1", "on"]]
+
+prlctl = [["set", "{{.Name}}","--bios-type", "efi-arm64" ],["set", "{{.Name}}","--device-del", "sound0"]]
 ```
 
 ### Packer, Putting it Together
@@ -438,15 +454,6 @@ When running `packer build` command Packer will cache the the install media--the
 #### When Packer Fails
 
 If any part of the Packer build step fails or generates and error, Packer will roll back and delete any artifacts it has created. It won't leave you with broken items. Sometimes Packer fails right on the last step without much of an error message.  In this case I recommend just re-run the packer build command. Upon completion, cd into the build directory that was created during the post-processor process and go back to the beginning of the Vagrant Tutorial and the section regarding using vagrant box add of custom boxes.
-
-### Mitchel Hashimoto
-
-![*Mitchell Hashimoto*](images/Chapter-13/people/mh.png "mitchell hashimoto")
-
-In 2010, Mitchell realized that a good majority of developers where using VirtualBox to run and build test systems on their local machines and laptops[^153]. He found that he could be productive creating copies of the servers where his code would reside as a local VM on his system. VirtualBox (and now Parallels) just provided an interface to virtualize an operating system, and had no provisions for quickly deploying or automating an OS deployment--it was still a manual process. He and his company set out to solve this problem by developing Opensource software that would automate the creation of virtual machines. You can learn more about HashiCorp at this [HashiConf 2017 keynote presentation](https://www.youtube.com/watch?v=b6nn7vLdjo8&list=PL81sUbsFNc5Y-jbEC1y5BWenDoYscVv4t&t=0s&index=2 "Keynote presentation from Mitchell Hashimoto") from Mitchell Hashimoto.
-
-
-
 
 ## The Problem Vagrant Solves
 
