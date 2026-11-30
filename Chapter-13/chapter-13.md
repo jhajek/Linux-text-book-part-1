@@ -486,26 +486,13 @@ In the Packer section we built multiple `.box` files and plan to manage them wit
 
 #### Vagrantfile
 
-We would need to provide each Vagrant `*.box` file with a config file called: **Vagrantfile**. This is a single cross platform settings file that on virtual machine boot is processed and will modify settings for the virtual machine at run time. There is a sample Vagrantfile later in this chapter. These two components are what is needed to run and manage Vagrant boxes.
+We would need to provide each Vagrant `*.box` file with a config file called: **Vagrantfile**. This is a single cross platform settings file that on virtual machine boot is processed and will modify settings for the virtual machine at run time. There is a sample Vagrantfile later in this chapter. These two components are needed to run and manage Vagrant boxes.
 
-#### Intel vs Apple Silicon
+#### Intel vs Apple Silicon - Different CPU Families
 
-This tutorial assumes you are using a Windows PC or an Intel based Mac PC. For those using the new Apple Silicon or M-series Macs you will need to see special inserts along the way and will be looking for arm64, arm, or aarch64 based Vagrant boxes. The reason is that the Apple architecture is completely different from the Intel Architecture and you need an Operating system compiled for your own architecture.
+Remember that x86, x64, and amd64 Intel and AMD CPU families. They are not compatible with the arm, arm64, and aarch64 CPU family. Vagrant configuration files are cross platform, but not the virtual machines -- those cannot crossover to a different CPU architectures once they are built. 
 
-### Parallels Pro, M-series Macs, and Vagrant
-
-* For M-series Macs you will need to make a purchase of a copy of Parallels Pro or Enterprise edition
-  * [https://www.parallels.com/products/desktop/pro/](https://www.parallels.com/products/desktop/pro/ "Parallels Pro Edition")
-* [50% off for students and educators Link](https://www.parallels.com/landingpage/pd/education/ "webpage for discount for student and educators")
-  * The standard and education edition doesn't contain the commandline interface needed for automation.
-* Once Vagrant and Parallels Pro Edition is installed you need to also install the Parallels SDK from the Download Tab in your parallels.com account
-  * From the Terminal run the command: `vagrant plugin install vagrant-parallels`
-    * This will add the needed plugin to allow you to use Parallels as a default provider for Vagrant
-    * This will also work if you have Parallels Pro Edition on an Intel Mac
-
-
-
-#### vagrant init
+### Vagrant Box Initialization - vagrant init
 
 We need a `.box` file and we need a `Vagrantfile` to run our virtual machines. You have one `Vagrantfile` per-Vagrant box. The `vagrant init` command is how we create a Vagrantfile. What is a `Vagrantfile`? It is a simple configuration file for a standard set of values that can be reconfigured for virtual machines. By using the `Vagrantfile` abstraction layer you can reuse your configuration across different platforms. Here is a sample Vagrantfile, which is available in the book source code [files > Chapter-13 > vagrant-init-files](https://github.com/jhajek/Linux-text-book-part-1/tree/master/files/Chapter-13/vagrant-init-files "Vagrantfile"):
 
