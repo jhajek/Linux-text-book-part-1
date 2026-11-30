@@ -465,18 +465,18 @@ In this exercise you will `clone` or `pull` via Git to make sure you have the te
 
 From the terminal of you host OS, `cd` to the location of the build-templates:`files` > `Chapter-13` > `packer-build-templates`. Then choose the directory that matches your CPU architecture and execute the four Packer phases listed the section: **Packer - Putting it Together**. Upon successful build repeat the steps for the second folder with the label `vault-server`.
 
-* ubuntu_24045_apple_silicon_mac-vanilla-server
-* ubuntu_24045_apple_silicon_mac_vault-server
-  * aarch64 (MacOS)
-* ubuntu_24045_vanilla-server
-* ubuntu_24045_vault-server
-  * amd64 (Linux and Windows)
+* `ubuntu_24045_apple_silicon_mac-vanilla-server`
+* `ubuntu_24045_apple_silicon_mac_vault-server`
+  * `aarch64` (MacOS)
+* `ubuntu_24045_vanilla-server`
+* `ubuntu_24045_vault-server`
+  * `amd64` (Linux and Windows)
 
 The outcome will be two `.box` files that you will use in the next section and in the lab.
 
 ## Managing Virtual Machine Images with Vagrant
 
-> *"Vagrant is a tool for building and distributing development environments."*
+> *"Vagrant is a tool for building and distributing development environments.[^154]"*
 
 Now that we have built virtual machine images with Packer, we need a way to automate and standardize the management of these virtual machines. The tool for this is Hashicorp Vagrant.
 
