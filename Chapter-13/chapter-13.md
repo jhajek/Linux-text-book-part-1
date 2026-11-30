@@ -122,7 +122,7 @@ Vagrant.configure("2") do |config|
   #   vb.gui = true
   #
   #   # Customize the amount of memory on the VM:
-     vb.memory = "2048"
+     vb.memory = "4096"
    end
   #
   # View the documentation for the provider you are using for more
@@ -309,7 +309,7 @@ Here is a small walk through to install 2 different Vagrant boxes:
 
 ### The Problem Packer Solves
 
-By 2010 Vagrant was being used to manage VMs, there was no tool that could be used to quickly and reliably create VMs. This problem was solved by HashiCorp and called [Packer](https://packer.io "Packer.io"). Packer, much like the name suggests, allows you to automate the installation of operating systems. Or better said, "Packer is a tool for creating machine and container images for multiple platforms from a single source configuration[^155]." Operating systems from Windows to Linux to BSD were all designed to be installed manually.  Unlike installing software, there is no existing operating system when you are installing an operating system, making automatic installation difficult.
+By 2010 Vagrant was being used to manage VMs, there was no tool that could be used to quickly and reliably create VMs. This problem was solved by HashiCorp and called [Packer](https://packer.io "Packer.io"). Packer, much like the name suggests, allows you to automate the installation of operating systems. Or better said, "Packer is a tool for creating machine images for multiple platforms from a single source configuration[^155]." Remember, operating systems from Windows to Linux to BSD were all designed to be installed manually.
 
 Packer attacked this problem by creating its own binary which acts as a supervisor and initiates the proper key sequences to turn a manual install into and automated install via a JSON based build template. This can take place on multiple formats or platforms and does not even focus on physical machines. Packer uses already existing answer file technology for Linux, such as Kickstart and Preseed to allow for automated and repeatable installs to create machine images. "A machine image is a single static unit that contains a pre-configured operating system and installed software which is used to quickly create new running machines. Machine image formats change for each platform. Some examples include AMIs for EC2, VMDK/VMX files for VMware, OVF exports for VirtualBox, and others[^155]." Network installs have existed for decades, but this method always assumed a physical 1-to-1 infrastructure, which as you have seen in this class is no longer the only reality.
 
@@ -349,7 +349,7 @@ packer {
   }
 }
 
-source "virtualbox-iso" "ubuntu-24043-server" {
+source "virtualbox-iso" "ubuntu-vanilla-server" {
     boot_command = [
         "e<wait>",
         "<down><down><down>",
@@ -384,7 +384,7 @@ source "virtualbox-iso" "ubuntu-24043-server" {
 }
 
 build {
-  sources = ["source.virtualbox-iso.ubuntu-24043-server"]
+  sources = ["source.virtualbox-iso.ubuntu-vanilla-server"]
 
   provisioner "shell" {
     execute_command = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
@@ -393,7 +393,7 @@ build {
 
   post-processor "vagrant" {
     keep_input_artifact = false
-    output              = "${var.build_artifact_location}{{ .BuildName }}-${local.timestamp}.box"
+    output = "${var.build_artifact_location}{{ .BuildName }}-${local.timestamp}.box"
   }
 }
 
