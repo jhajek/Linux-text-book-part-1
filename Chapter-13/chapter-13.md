@@ -463,7 +463,7 @@ If any part of the Packer build step fails or generates and error, Packer will r
 
 In this exercise you will `clone` or `pull` via Git to make sure you have the textbook latest sample code, on your host operating system. Then you will build two f the Packer build templates provided in the sample code.
 
-From the terminal of you host OS, `cd` to the location of the build-templates:`files` > `Chapter-13` > `packer-build-templates`. Then choose the directory that matches your CPU architecture and execute the four Packer phases listed the section: **Packer - Putting it Together**. Upon successful build repeat the steps
+From the terminal of you host OS, `cd` to the location of the build-templates:`files` > `Chapter-13` > `packer-build-templates`. Then choose the directory that matches your CPU architecture and execute the four Packer phases listed the section: **Packer - Putting it Together**. Upon successful build repeat the steps for the second folder with the label `vault-server`.
 
 * ubuntu_24045_apple_silicon_mac-vanilla-server
 * ubuntu_24045_apple_silicon_mac_vault-server
@@ -471,6 +471,8 @@ From the terminal of you host OS, `cd` to the location of the build-templates:`f
 * ubuntu_24045_vanilla-server
 * ubuntu_24045_vault-server
   * amd64 (Linux and Windows)
+
+The outcome will be two `.box` files that you will use in the next section and in the lab.
 
 ## Managing Virtual Machine Images with Vagrant
 
@@ -499,7 +501,7 @@ In the Packer section we built multiple `.box` files and plan to manage them wit
 
 #### Vagrantfile
 
-The third component we need to provide each Vagrant `*.box` file is a config file called: **Vagrantfile**. This is a single cross-platform settings file that on virtual machine boot is processed and will modify settings for the virtual machine at run time. There is a sample Vagrantfile later in this chapter. These two components are needed to run and manage Vagrant boxes.
+The third component we need to provide each Vagrant `*.box` file is a config file called: **Vagrantfile**. This file is created by the `vagrant init` command that will be detailed in the next section. This is a single cross-platform settings file that on virtual machine boot is processed and will modify settings for the virtual machine at run time. There is a sample Vagrantfile later in this chapter. These two components are needed to run and manage Vagrant boxes.
 
 #### Intel vs Apple Silicon - Different CPU Families
 
@@ -509,7 +511,7 @@ Remember that x86, x64, and amd64 Intel and AMD CPU families. They are not compa
 
 The Vagrant `.box` file by itself is not vry useful. Think of it as a container, unless we extract the contents, we cannot make use of the virtual machine that is inside. The first step is to register or initialize our `.box` file with the virtualization provider.
 
-On the commandline change directory (`cd`) to the location of your `.box` files that Packer has successfully built. Following the samples provided in this textbook, you will see the `.box` files we need in the sample code directory: `files` > `Chapter-13` > `packer-build-templates` > `build` (assuming you have completed the previous portions of this chapter.)
+On the commandline change directory (`cd`) to the location of your `.box` files that Packer has successfully built. Following the samples provided in this textbook, you will see the `.box` files we need in the sample code directory: `files` > `Chapter-13` > `packer-build-templates` > `build` (assuming you have completed the **Packer Build Exercise** portions of this chapter.)
 
 We need a `.box` file and we need a `Vagrantfile` to run our virtual machines. You have one `Vagrantfile` per-Vagrant box. The `vagrant init` command is how we create a Vagrantfile. What is a `Vagrantfile`? It is a simple configuration file for a standard set of values that can be reconfigured for virtual machines. By using the `Vagrantfile` abstraction layer you can reuse your configuration across different platforms. Here is a sample Vagrantfile, which is available in the book source code [files > Chapter-13 > vagrant-init-files](https://github.com/jhajek/Linux-text-book-part-1/tree/master/files/Chapter-13/vagrant-init-files "Vagrantfile"):
 
