@@ -214,8 +214,8 @@ variable "memory_amount" {
 }
 
 variable "iso_url" {
-type = string
-default = "https://cdimage.ubuntu.com/releases/24.04.5/release/ubuntu-24.04.5-live-server-arm64.iso"
+  type = string
+  default = "https://cdimage.ubuntu.com/releases/24.04.5/release/ubuntu-24.04.5-server.iso"
 }
 
 variable "iso_checksum" {
