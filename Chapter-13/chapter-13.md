@@ -24,298 +24,11 @@ One of the main things that computers are good at is executing repetitive tasks.
 
 In the previous chapters we looked at deploying a WordPress blogging server. We are now going to recreate this project by taking all of the manual work we did and we will create the entire server OS and application at a single time. To do this we will need to introduce two pieces of software: Hashicorp Packer for `OS artifact creation` and Hashicorp Vault for `secrets management`. These are the two main issues that automation brings about. Automation allows us to create large applications and automate the installation of Operating systems. It also introduces a concept pf `Secrets Management` -- this being all your Tokens, Passwords, and Authentication Keys.
 
-### Mitchel Hashimoto
-
-![*Mitchell Hashimoto*](images/Chapter-13/people/mh.png "mitchell hashimoto")
-
-In 2010, Mitchell realized that a good majority of developers where using VirtualBox to run and build test systems on their local machines and laptops[^153]. He found that he could be productive creating copies of the servers where his code would reside as a local VM on his system. VirtualBox (and now Parallels) just provided an interface to virtualize an operating system, and had no provisions for quickly deploying or automating an OS deployment--it was still a manual process. He and his company set out to solve this problem by developing Opensource software that would automate the creation of virtual machines. You can learn more about HashiCorp at this [HashiConf 2017 keynote presentation](https://www.youtube.com/watch?v=b6nn7vLdjo8&list=PL81sUbsFNc5Y-jbEC1y5BWenDoYscVv4t&t=0s&index=2 "Keynote presentation from Mitchell Hashimoto") from Mitchell Hashimoto.
-
-
-
-
-## The Problem Vagrant Solves
-
-At that time, [HashiCorp](https://hashicorp.com "HashiCorp") was born. This was in 2010 and Mitchell's first task was easing the deployment, connection, and most importantly abstracting the network address translation between host and guest operating systems. He created [Vagrant](https://vagrantup.com "Vagrant") to do just this. 
-
-![*HashiCorp Stack*](images/Chapter-13/hashi/hashistack.png "hashi-stack")
-
-### Vagrant as an Abstraction Layer
-
-Think of Vagrant as an abstraction layer between you and VirtualBox, Hyper-V, Parallels, or even VMware Workstation. It is written in the Ruby Language and comes as a self-contained binary that runs across all platforms. Vagrant just acts as an interface to your virtualization software. Vagrant initially was a VirtualBox only product but has moved to be an abstraction layer now for multiple virtualization and container platforms.
-
-* Hyper-V
-* Parallels 
-* VMware Workstation and Fusion Products
-* KVM
-* And others via a plugin system
-
-### Obtaining a Vagrant Box
-
-There are two ways to obtain a Vagrant Box (*.box file). The first way would be to obtain pre-made images from a site you trust (remember you are running other people's configuration and software in your place of work -- just be aware). The first place to look is from Vagrantup.com itself - [https://app.vagrantup.com/boxes/search](https://app.vagrantup.com/boxes/search "Vagrant box search"). Here you can search for boxes of other operating systems and versions. Most opensource companies release a pre-configured Vagrant Box all setup for you to test their software in one place.
-
-Using this facility you can simply run a command from the terminal: The command `vagrant init ubuntu/jammy64` would automatically construct a `Vagrantfile`, as well as retrieve an Ubuntu Jammy server based operating system box file. The second way is described later in the chapter; that is to build and add your own boxes.
-
-#### Intel vs Apple Silicon
-
-This tutorial assumes you are using a Windows PC or an Intel based Mac PC. For those using the new Apple Silicon or M-series Macs you will need to see special inserts along the way and will be looking for arm64, arm, or aarch64 based Vagrant boxes. The reason is that the Apple architecture is completely different from the Intel Architecture and you need an Operating system compiled for your own architecture.
-
-### Parallels Pro, M-series Macs, and Vagrant
-
-* For M-series Macs you will need to make a purchase of a copy of Parallels Pro or Enterprise edition
-  * [https://www.parallels.com/products/desktop/pro/](https://www.parallels.com/products/desktop/pro/ "Parallels Pro Edition")
-* [50% off for students and educators Link](https://www.parallels.com/landingpage/pd/education/ "webpage for discount for student and educators")
-  * The standard and education edition doesn't contain the commandline interface needed for automation.
-* Once Vagrant and Parallels Pro Edition is installed you need to also install the Parallels SDK from the Download Tab in your parallels.com account
-  * From the Terminal run the command: `vagrant plugin install vagrant-parallels`
-    * This will add the needed plugin to allow you to use Parallels as a default provider for Vagrant
-    * This will also work if you have Parallels Pro Edition on an Intel Mac
-
-#### Vagrant .box Format
-
-Vagrant handles its abstraction by using a file concept called a **box** or ```*.box```. The box file is nothing more than a compressed archive containing a virtual hard drive and a configuration file that tells the Vagrant provider which virtualization software to launch this with. For example a `*.box` file that was made for the VirtualBox provider would contain a `*.vmdk` (hard drive) and an `*.ovf` file (meta-data and Virtual Machine settings file). Each Vagrant `*.box` file needs a config file called: **Vagrantfile**. This is an abstraction file to modify settings for the virtual machine at run time. There is a sample Vagrantfile later in this chapter. These two components are what is needed to run and manage Vagrant boxes.
-
-#### vagrant init
-
-We need a `.box` file and we need a `Vagrantfile` to run our virtual machines. You have one `Vagrantfile` per-Vagrant box. The `vagrant init` command is how we create a Vagrantfile. What is a `Vagrantfile`? It is a simple configuration file for a standard set of values that can be reconfigured for virtual machines. By using the `Vagrantfile` abstraction layer you can reuse your configuration across different platforms. Here is a sample Vagrantfile, which is available in the book source code [files > Chapter-13 > vagrant-init-files](https://github.com/jhajek/Linux-text-book-part-1/tree/master/files/Chapter-13/vagrant-init-files "Vagrantfile"):
-
-```ruby
-
-# -*- mode: ruby -*-
-# vi: set ft=ruby :
-
-# All Vagrant configuration is done below. The "2" in Vagrant.configure
-# configures the configuration version (we support older styles for
-# backwards compatibility). Please don't change it unless you know what
-# you're doing.
-Vagrant.configure("2") do |config|
-  # The most common configuration options are documented and commented below.
-  # For a complete reference, please see the online documentation at
-  # https://docs.vagrantup.com.
-
-  # Every Vagrant development environment requires a box. You can search for
-  # boxes at https://app.vagrantup.com/boxes/search.
-  config.vm.box = "ubuntu/jammy64"
-
-  # Disable automatic box update checking. If you disable this, then
-  # boxes will only be checked for updates when the user runs
-  # `vagrant box outdated`. This is not recommended.
-  # config.vm.box_check_update = false
-
-  # Create a forwarded port mapping which allows access to a specific port
-  # within the machine from a port on the host machine. In the example below,
-  # accessing "localhost:8080" will access port 80 on the guest machine.
-  # config.vm.network "forwarded_port", guest: 8080, host: 8080
-
-  # Create a private network, which allows host-only access to the machine
-  # using a specific IP.
-    config.vm.network "private_network", ip: "192.168.56.10"
-
-  # Create a public network, which generally matched to bridged network.
-  # Bridged networks make the machine appear as another physical device on
-  # your network.
-  # config.vm.network "public_network"
-
-  # Share an additional folder to the guest VM. The first argument is
-  # the path on the host to the actual folder. The second argument is
-  # the path on the guest to mount the folder. And the optional third
-  # argument is a set of non-required options.
-  # config.vm.synced_folder "./data", "/vagrant_data"
-
-  # Provider-specific configuration so you can fine-tune various
-  # backing providers for Vagrant. These expose provider-specific options.
-  # Example for VirtualBox:
-  #
-   config.vm.provider "virtualbox" do |vb|
-  #   # Display the VirtualBox GUI when booting the machine
-  #   vb.gui = true
-  #
-  #   # Customize the amount of memory on the VM:
-     vb.memory = "4096"
-   end
-  #
-  # View the documentation for the provider you are using for more
-  # information on available options.
-
-  # Define a Vagrant Push strategy for pushing to Atlas. Other push strategies
-  # such as FTP and Heroku are also available. See the documentation at
-  # https://docs.vagrantup.com/v2/push/atlas.html for more information.
-  # config.push.define "atlas" do |push|
-  #   push.app = "YOUR_ATLAS_USERNAME/YOUR_APPLICATION_NAME"
-  # end
-
-  # Enable provisioning with a shell script. Additional provisioners such as
-  # Puppet, Chef, Ansible, Salt, and Docker are also available. Please see the
-  # documentation for more information about their specific syntax and use.
-  # config.vm.provision "shell", inline: <<-SHELL
-  #   apt-get update
-  #   apt-get install -y apache2
-  # SHELL
-end
-
-```
-
-### How Vagrant Benefits You
-
-> *If you are a developer[^154], Vagrant will isolate dependencies and their configuration within a single disposable, consistent environment, without sacrificing any of the tools you are used to working with (editors, browsers, debuggers, etc.). Once you or someone else creates a single Vagrantfile, you just need to vagrant up and everything is installed and configured for you to work. Other members of your team create their development environments from the same configuration, so whether you are working on Linux, Mac OS X, or Windows, all your team members are running code in the same environment, against the same dependencies, all configured the same way. Say goodbye to "works on my machine" bugs.*
-
-> *If you are an operations engineer, Vagrant gives you a disposable environment and consistent workflow for developing and testing infrastructure management scripts. You can quickly test things like shell scripts, Chef cookbooks, Puppet modules, and more using local virtualization such as VirtualBox or VMware. Then, with the same configuration, you can test these scripts on remote clouds such as AWS or RackSpace with the same workflow. Ditch your custom scripts to recycle EC2 instances, stop juggling SSH prompts to various machines, and start using Vagrant to bring sanity to your life.*
-
-> *If you are a designer, Vagrant will automatically set everything up that is required for that web app in order for you to focus on doing what you do best: design. Once a developer configures Vagrant, you do not need to worry about how to get that app running ever again. No more bothering other developers to help you fix your environment so you can test designs. Just check out the code, vagrant up, and start designing.*
-
-#### Storing Vagrantfiles
-
-Let us start by creating a sub-directory with the same box name to house the Vagrantfile.
-
-> *"The primary function of the Vagrantfile is to describe the type of machine required for a project, and how to configure and provision these machines. Vagrantfiles are called Vagrantfiles because the actual literal filename for the file is Vagrantfile."*
-
-> *"Vagrant is meant to run with one Vagrantfile per project, and the Vagrantfile is supposed to be committed to version control. This allows other developers involved in the project to check out the code, run vagrant up, and be on their way. Vagrantfiles are portable across every platform Vagrant supports."*
-
-> "*The syntax of Vagrantfiles is Ruby, but knowledge of the Ruby programming language is not necessary to make modifications to the Vagrantfile, since it is mostly simple variable assignment. In fact, Ruby is not even the most popular community Vagrant is used within, which should help show you that despite not having Ruby knowledge, people are very successful with Vagrant.*"
-
-![*Suggested Folder Hierarchy*](images/Chapter-13/vagrant/directory.png "Suggested Directory Structure")
-
-In this example I created the directory `vagrant` under `Documents`. Once you have created these folders, `cd` into one. For instance take the `jammy64` or `almalinux9` directories. You would `cd` into `jammy64` directory and type: `vagrant init ubuntu/jammy64`. This will create the `Vagrantfile` that points and works with the jammy64 vagrant box. The idea behind the `Vagrantfile` is that it has a shorthand syntax that is universally translated by Vagrant into specific virtualization platforms. The Vagrantfile handles all the properties that could be set (such as RAM, CPU, shared drives, port forwarding, networking, and so forth).
-
-### Vagrant Box Commands
-
-When executing the `vagrant box` command from the command line (in Windows recommend using PowerShell Core) you will see this list of subcommands below, but we will primarily use just the first three:
-
-* `add`
-* `list`
-* `remove`
-* `outdated`
-* `repackage`
-* `update`
-
-#### vagrant box add
-
-```bash
-vagrant box add
-```
-
-The first command **add** is the command we will use to add boxes (either of the two methods) from above. These are all premade systems made with Packer.io and [distributed by HashiCorp](https://app.vagrantup.com/boxes/search "Vagrant Search").  
-
-The tutorial on vagrantup.com will walk you through this but a small example (try any of these especially if you are not familiar with these platforms).
-
-* `vagrant box add almalinux/9` (Official Almalinux 9 Red Hat Clone release)
-* `vagrant box add rockylinux/9` (Official Rocky Linux 9 Red Hat Clone release)
-* `vagrant box add terrywang/archlinux` (user provided Arch Linux distro)
-* `Vagrant box add opensuse/Tumbleweed.x86_64` (Suse rolling release official distro)
-* `vagrant box add freebsd/FreeBSD-14.0-CURRENT` (official FreeBSD vagrant box)
-* `vagrant box add ubuntu/jammy64` (Canonical--Ubuntu 22.04 parent company - provided)
-* `vagrant box add debian/bookworm64` (Official Debian Bookworm release)
-
-For those using M-series Macs and Parallels you will need to replace the names of the Boxes in the demos with these two that have been prepared for M-series macs and parallels
-
-* `bento/ubuntu-22.04`
-* `almalinux/9`
-
-1. `mkdir jammy64`
-1. `cd jammy64`
-1. `vagrant init bento/ubuntu-22.04` 
-  
-1. `mkdir almalinux9`
-1. `cd almalinux9` 
-1. `vagrant init almalinux/9`
-
-### Vagrant commands
-
-#### vagrant box list
-
-**Command:** `vagrant box list`
-
-You can check to see if the vagrant box add command was successful by issuing the command: `vagrant box list`; looking something like this: (Note this is my system, yours will vary but the structure will be the same).
-
-```bash
-PS C:\Users\Jeremy\Documents\vagrant> vagrant box list
-almalinux/9                (virtualbox, 9.2.20230513)
-debian/bookworm64          (virtualbox, 12.20230615.1)
-debian/bullseye64          (virtualbox, 11.20221219.1)
-generic/freebsd13          (virtualbox, 4.3.2)
-itmd-321                   (virtualbox, 0)
-itmd-521                   (virtualbox, 0)
-itmo-444                   (virtualbox, 0)
-opensuse/Tumbleweed.x86_64 (virtualbox, 1.0.20231026)
-ubuntu/jammy64             (virtualbox, 20230720.0.0)
-```
-
-#### vagrant box remove
-
-**Command:** `vagrant box remove`
-
-The same way that you add boxes you can remove them from your list.  You need to know the name of the box that was added, run a vagrant box list command and find the name that way.  The below commands would remove the boxes added in the previous section.
-
-* `vagrant box remove almalinux/9`
-* `vagrant box remove ubuntu/jammy64`
-
-#### vagrant up
-
-**Command:** `vagrant up`
-
-Once your Vagrantfile has been created the next step to launch the virtual machine via Vagrant is through the vagrant up command.  You would issue the command from the same directory where the Vagrantfile is located. A vagrant up command looks in the local directory for a Vagrantfile to begin parsing. This command is akin to starting the virtual machine directly.  On the first run the Vagrantfile will be parsed and any settings in the virtual machine platform (VirtualBox in our case) will be changed. On subsequent runs the Vagrantfile will be ignored. **Note** - This command is issued not from inside the virtual machine but from the commandline of the host system.
-
-**Command:**  `vagrant up --provision`
-
-The `--provision` flag tells Vagrant to re-provision and re-read and parse the Vagrantfile and make any additional changes while launching the virtual machine. Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
-
-**Command:** `vagrant up --provider virtualbox | hyperv | docker | vmware | parallels`
-
-When using a Vagrant box from HashiCorp or any other it is a good idea to use the --provider flag to tell Vagrant which platform it will be virtualizing. This is optional but if you experience problems this is a good troubleshooting tip.
-
-#### vagrant reload
-
-**Command:** `vagrant reload`
-
-This is akin to a reboot or restart of a virtual machine. Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
-
-**Command:** `vagrant reload --provision`
-
-Will restart the system as well as re-read and parse the Vagrantfile. Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
-
-#### vagrant suspend
-
-**Command:** `vagrant suspend`
-
-This will put the virtual machine in suspend or pause move (standby) as opposed to running vagrant halt, which will power the virtual machine off.  Very handy to quickly resume work.  Don't expect the system to automatically put your virtual machine into standby if you are used to just closing the lid of your laptop. Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
-
-#### vagrant halt
-
-**Command:** `vagrant halt`
-Full shutdown of the virtual machine (power off). Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
-
-#### vagrant destroy
-
-**Command:** `vagrant destroy`
-
-This command is used to destroy the current instance of a virtual machine -- but not remove the source files.  This allows you to issue a vagrant up command and "start from scratch" without rebuilding or reinstalling the Vagrant Box. Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
-
-#### vagrant ssh
-
-**Command:** `vagrant ssh`
-
-This command is issues after the vagrant up command and allows you to establish an SSH session directly into the vagrant box, with a pre-setup username and password, with NO ASK set in the sudoers file, making for seamless entry.  You should never need to access and username or password in Vagrant as that defeats the purpose of Vagrant.  But for completeness's sake it is vagrant:vagrant. NOTE - the vagrant ssh command works perfectly by default on all Linux, macOS, and Windows 10 hosts.  
-
-#### vagrant plugin install
-
-**Command:** `vagrant plugin install vagrant-vbguest` or `vagrant plugin install vagrant-parallels`
-
-This command specifically enables the automatic installation of the VirtualBox Additions to enable VirtualBox specific features such as shared folders. The second command in needed if using Vagrant on a M-series Mac using Parallels Pro.
-
-### Vagrant Quick Command Tutorial
-
-Here is a small walk through to install 2 different Vagrant boxes:
-
-1. Create a directory called vagrant on your host system (not in a virtual machine)
-1. In that directory create 2 sub-directories; `jammy64` and `almalinux9`
-1. `cd` to the bionic64 directory and issue this command: `vagrant init ubuntu/jammy64`
-1. Issue the command `vagrant up`
-1. Upon successful boot, issue the command: `vagrant ssh` to connect to bionic64 virtual machine, then `exit` the ssh session
-1. Repeat the above steps in the centos7 directory and replace the init command in step 3 with: `vagrant init almalinux/9`
-1. In each directory issue the command `vagrant halt` or `vagrant suspend` to power down the VMs
-
 ## Packer
 
 ### The Problem Packer Solves
+
+> *Packer is a tool for creating identical machine images for multiple platforms from a single source configuration.*
 
 By 2010 Vagrant was being used to manage VMs, there was no tool that could be used to quickly and reliably create VMs. This problem was solved by HashiCorp and called [Packer](https://packer.io "Packer.io"). Packer, much like the name suggests, allows you to automate the installation of operating systems. Or better said, "Packer is a tool for creating machine images for multiple platforms from a single source configuration[^155]." Remember, operating systems from Windows to Linux to BSD were all designed to be installed manually.
 
@@ -681,6 +394,298 @@ When running `packer build` command Packer will cache the the install media--the
 #### When Packer Fails
 
 If any part of the Packer build step fails or generates and error, Packer will roll back and delete any artifacts it has created. It won't leave you with broken items. Sometimes Packer fails right on the last step without much of an error message.  In this case I recommend just re-run the packer build command. Upon completion, cd into the build directory that was created during the post-processor process and go back to the beginning of the Vagrant Tutorial and the section regarding using vagrant box add of custom boxes.
+
+
+### Mitchel Hashimoto
+
+![*Mitchell Hashimoto*](images/Chapter-13/people/mh.png "mitchell hashimoto")
+
+In 2010, Mitchell realized that a good majority of developers where using VirtualBox to run and build test systems on their local machines and laptops[^153]. He found that he could be productive creating copies of the servers where his code would reside as a local VM on his system. VirtualBox (and now Parallels) just provided an interface to virtualize an operating system, and had no provisions for quickly deploying or automating an OS deployment--it was still a manual process. He and his company set out to solve this problem by developing Opensource software that would automate the creation of virtual machines. You can learn more about HashiCorp at this [HashiConf 2017 keynote presentation](https://www.youtube.com/watch?v=b6nn7vLdjo8&list=PL81sUbsFNc5Y-jbEC1y5BWenDoYscVv4t&t=0s&index=2 "Keynote presentation from Mitchell Hashimoto") from Mitchell Hashimoto.
+
+
+
+
+## The Problem Vagrant Solves
+
+At that time, [HashiCorp](https://hashicorp.com "HashiCorp") was born. This was in 2010 and Mitchell's first task was easing the deployment, connection, and most importantly abstracting the network address translation between host and guest operating systems. He created [Vagrant](https://vagrantup.com "Vagrant") to do just this. 
+
+![*HashiCorp Stack*](images/Chapter-13/hashi/hashistack.png "hashi-stack")
+
+### Vagrant as an Abstraction Layer
+
+Think of Vagrant as an abstraction layer between you and VirtualBox, Hyper-V, Parallels, or even VMware Workstation. It is written in the Ruby Language and comes as a self-contained binary that runs across all platforms. Vagrant just acts as an interface to your virtualization software. Vagrant initially was a VirtualBox only product but has moved to be an abstraction layer now for multiple virtualization and container platforms.
+
+* Hyper-V
+* Parallels 
+* VMware Workstation and Fusion Products
+* KVM
+* And others via a plugin system
+
+### Obtaining a Vagrant Box
+
+There are two ways to obtain a Vagrant Box (*.box file). The first way would be to obtain pre-made images from a site you trust (remember you are running other people's configuration and software in your place of work -- just be aware). The first place to look is from Vagrantup.com itself - [https://app.vagrantup.com/boxes/search](https://app.vagrantup.com/boxes/search "Vagrant box search"). Here you can search for boxes of other operating systems and versions. Most opensource companies release a pre-configured Vagrant Box all setup for you to test their software in one place.
+
+Using this facility you can simply run a command from the terminal: The command `vagrant init ubuntu/jammy64` would automatically construct a `Vagrantfile`, as well as retrieve an Ubuntu Jammy server based operating system box file. The second way is described later in the chapter; that is to build and add your own boxes.
+
+#### Intel vs Apple Silicon
+
+This tutorial assumes you are using a Windows PC or an Intel based Mac PC. For those using the new Apple Silicon or M-series Macs you will need to see special inserts along the way and will be looking for arm64, arm, or aarch64 based Vagrant boxes. The reason is that the Apple architecture is completely different from the Intel Architecture and you need an Operating system compiled for your own architecture.
+
+### Parallels Pro, M-series Macs, and Vagrant
+
+* For M-series Macs you will need to make a purchase of a copy of Parallels Pro or Enterprise edition
+  * [https://www.parallels.com/products/desktop/pro/](https://www.parallels.com/products/desktop/pro/ "Parallels Pro Edition")
+* [50% off for students and educators Link](https://www.parallels.com/landingpage/pd/education/ "webpage for discount for student and educators")
+  * The standard and education edition doesn't contain the commandline interface needed for automation.
+* Once Vagrant and Parallels Pro Edition is installed you need to also install the Parallels SDK from the Download Tab in your parallels.com account
+  * From the Terminal run the command: `vagrant plugin install vagrant-parallels`
+    * This will add the needed plugin to allow you to use Parallels as a default provider for Vagrant
+    * This will also work if you have Parallels Pro Edition on an Intel Mac
+
+#### Vagrant .box Format
+
+Vagrant handles its abstraction by using a file concept called a **box** or ```*.box```. The box file is nothing more than a compressed archive containing a virtual hard drive and a configuration file that tells the Vagrant provider which virtualization software to launch this with. For example a `*.box` file that was made for the VirtualBox provider would contain a `*.vmdk` (hard drive) and an `*.ovf` file (meta-data and Virtual Machine settings file). Each Vagrant `*.box` file needs a config file called: **Vagrantfile**. This is an abstraction file to modify settings for the virtual machine at run time. There is a sample Vagrantfile later in this chapter. These two components are what is needed to run and manage Vagrant boxes.
+
+#### vagrant init
+
+We need a `.box` file and we need a `Vagrantfile` to run our virtual machines. You have one `Vagrantfile` per-Vagrant box. The `vagrant init` command is how we create a Vagrantfile. What is a `Vagrantfile`? It is a simple configuration file for a standard set of values that can be reconfigured for virtual machines. By using the `Vagrantfile` abstraction layer you can reuse your configuration across different platforms. Here is a sample Vagrantfile, which is available in the book source code [files > Chapter-13 > vagrant-init-files](https://github.com/jhajek/Linux-text-book-part-1/tree/master/files/Chapter-13/vagrant-init-files "Vagrantfile"):
+
+```ruby
+
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+# All Vagrant configuration is done below. The "2" in Vagrant.configure
+# configures the configuration version (we support older styles for
+# backwards compatibility). Please don't change it unless you know what
+# you're doing.
+Vagrant.configure("2") do |config|
+  # The most common configuration options are documented and commented below.
+  # For a complete reference, please see the online documentation at
+  # https://docs.vagrantup.com.
+
+  # Every Vagrant development environment requires a box. You can search for
+  # boxes at https://app.vagrantup.com/boxes/search.
+  config.vm.box = "ubuntu/jammy64"
+
+  # Disable automatic box update checking. If you disable this, then
+  # boxes will only be checked for updates when the user runs
+  # `vagrant box outdated`. This is not recommended.
+  # config.vm.box_check_update = false
+
+  # Create a forwarded port mapping which allows access to a specific port
+  # within the machine from a port on the host machine. In the example below,
+  # accessing "localhost:8080" will access port 80 on the guest machine.
+  # config.vm.network "forwarded_port", guest: 8080, host: 8080
+
+  # Create a private network, which allows host-only access to the machine
+  # using a specific IP.
+    config.vm.network "private_network", ip: "192.168.56.10"
+
+  # Create a public network, which generally matched to bridged network.
+  # Bridged networks make the machine appear as another physical device on
+  # your network.
+  # config.vm.network "public_network"
+
+  # Share an additional folder to the guest VM. The first argument is
+  # the path on the host to the actual folder. The second argument is
+  # the path on the guest to mount the folder. And the optional third
+  # argument is a set of non-required options.
+  # config.vm.synced_folder "./data", "/vagrant_data"
+
+  # Provider-specific configuration so you can fine-tune various
+  # backing providers for Vagrant. These expose provider-specific options.
+  # Example for VirtualBox:
+  #
+   config.vm.provider "virtualbox" do |vb|
+  #   # Display the VirtualBox GUI when booting the machine
+  #   vb.gui = true
+  #
+  #   # Customize the amount of memory on the VM:
+     vb.memory = "4096"
+   end
+  #
+  # View the documentation for the provider you are using for more
+  # information on available options.
+
+  # Define a Vagrant Push strategy for pushing to Atlas. Other push strategies
+  # such as FTP and Heroku are also available. See the documentation at
+  # https://docs.vagrantup.com/v2/push/atlas.html for more information.
+  # config.push.define "atlas" do |push|
+  #   push.app = "YOUR_ATLAS_USERNAME/YOUR_APPLICATION_NAME"
+  # end
+
+  # Enable provisioning with a shell script. Additional provisioners such as
+  # Puppet, Chef, Ansible, Salt, and Docker are also available. Please see the
+  # documentation for more information about their specific syntax and use.
+  # config.vm.provision "shell", inline: <<-SHELL
+  #   apt-get update
+  #   apt-get install -y apache2
+  # SHELL
+end
+
+```
+
+### How Vagrant Benefits You
+
+> *If you are a developer[^154], Vagrant will isolate dependencies and their configuration within a single disposable, consistent environment, without sacrificing any of the tools you are used to working with (editors, browsers, debuggers, etc.). Once you or someone else creates a single Vagrantfile, you just need to vagrant up and everything is installed and configured for you to work. Other members of your team create their development environments from the same configuration, so whether you are working on Linux, Mac OS X, or Windows, all your team members are running code in the same environment, against the same dependencies, all configured the same way. Say goodbye to "works on my machine" bugs.*
+
+> *If you are an operations engineer, Vagrant gives you a disposable environment and consistent workflow for developing and testing infrastructure management scripts. You can quickly test things like shell scripts, Chef cookbooks, Puppet modules, and more using local virtualization such as VirtualBox or VMware. Then, with the same configuration, you can test these scripts on remote clouds such as AWS or RackSpace with the same workflow. Ditch your custom scripts to recycle EC2 instances, stop juggling SSH prompts to various machines, and start using Vagrant to bring sanity to your life.*
+
+> *If you are a designer, Vagrant will automatically set everything up that is required for that web app in order for you to focus on doing what you do best: design. Once a developer configures Vagrant, you do not need to worry about how to get that app running ever again. No more bothering other developers to help you fix your environment so you can test designs. Just check out the code, vagrant up, and start designing.*
+
+#### Storing Vagrantfiles
+
+Let us start by creating a sub-directory with the same box name to house the Vagrantfile.
+
+> *"The primary function of the Vagrantfile is to describe the type of machine required for a project, and how to configure and provision these machines. Vagrantfiles are called Vagrantfiles because the actual literal filename for the file is Vagrantfile."*
+
+> *"Vagrant is meant to run with one Vagrantfile per project, and the Vagrantfile is supposed to be committed to version control. This allows other developers involved in the project to check out the code, run vagrant up, and be on their way. Vagrantfiles are portable across every platform Vagrant supports."*
+
+> "*The syntax of Vagrantfiles is Ruby, but knowledge of the Ruby programming language is not necessary to make modifications to the Vagrantfile, since it is mostly simple variable assignment. In fact, Ruby is not even the most popular community Vagrant is used within, which should help show you that despite not having Ruby knowledge, people are very successful with Vagrant.*"
+
+![*Suggested Folder Hierarchy*](images/Chapter-13/vagrant/directory.png "Suggested Directory Structure")
+
+In this example I created the directory `vagrant` under `Documents`. Once you have created these folders, `cd` into one. For instance take the `jammy64` or `almalinux9` directories. You would `cd` into `jammy64` directory and type: `vagrant init ubuntu/jammy64`. This will create the `Vagrantfile` that points and works with the jammy64 vagrant box. The idea behind the `Vagrantfile` is that it has a shorthand syntax that is universally translated by Vagrant into specific virtualization platforms. The Vagrantfile handles all the properties that could be set (such as RAM, CPU, shared drives, port forwarding, networking, and so forth).
+
+### Vagrant Box Commands
+
+When executing the `vagrant box` command from the command line (in Windows recommend using PowerShell Core) you will see this list of subcommands below, but we will primarily use just the first three:
+
+* `add`
+* `list`
+* `remove`
+* `outdated`
+* `repackage`
+* `update`
+
+#### vagrant box add
+
+```bash
+vagrant box add
+```
+
+The first command **add** is the command we will use to add boxes (either of the two methods) from above. These are all premade systems made with Packer.io and [distributed by HashiCorp](https://app.vagrantup.com/boxes/search "Vagrant Search").  
+
+The tutorial on vagrantup.com will walk you through this but a small example (try any of these especially if you are not familiar with these platforms).
+
+* `vagrant box add almalinux/9` (Official Almalinux 9 Red Hat Clone release)
+* `vagrant box add rockylinux/9` (Official Rocky Linux 9 Red Hat Clone release)
+* `vagrant box add terrywang/archlinux` (user provided Arch Linux distro)
+* `Vagrant box add opensuse/Tumbleweed.x86_64` (Suse rolling release official distro)
+* `vagrant box add freebsd/FreeBSD-14.0-CURRENT` (official FreeBSD vagrant box)
+* `vagrant box add ubuntu/jammy64` (Canonical--Ubuntu 22.04 parent company - provided)
+* `vagrant box add debian/bookworm64` (Official Debian Bookworm release)
+
+For those using M-series Macs and Parallels you will need to replace the names of the Boxes in the demos with these two that have been prepared for M-series macs and parallels
+
+* `bento/ubuntu-22.04`
+* `almalinux/9`
+
+1. `mkdir jammy64`
+1. `cd jammy64`
+1. `vagrant init bento/ubuntu-22.04` 
+  
+1. `mkdir almalinux9`
+1. `cd almalinux9` 
+1. `vagrant init almalinux/9`
+
+### Vagrant commands
+
+#### vagrant box list
+
+**Command:** `vagrant box list`
+
+You can check to see if the vagrant box add command was successful by issuing the command: `vagrant box list`; looking something like this: (Note this is my system, yours will vary but the structure will be the same).
+
+```bash
+PS C:\Users\Jeremy\Documents\vagrant> vagrant box list
+almalinux/9                (virtualbox, 9.2.20230513)
+debian/bookworm64          (virtualbox, 12.20230615.1)
+debian/bullseye64          (virtualbox, 11.20221219.1)
+generic/freebsd13          (virtualbox, 4.3.2)
+itmd-321                   (virtualbox, 0)
+itmd-521                   (virtualbox, 0)
+itmo-444                   (virtualbox, 0)
+opensuse/Tumbleweed.x86_64 (virtualbox, 1.0.20231026)
+ubuntu/jammy64             (virtualbox, 20230720.0.0)
+```
+
+#### vagrant box remove
+
+**Command:** `vagrant box remove`
+
+The same way that you add boxes you can remove them from your list.  You need to know the name of the box that was added, run a vagrant box list command and find the name that way.  The below commands would remove the boxes added in the previous section.
+
+* `vagrant box remove almalinux/9`
+* `vagrant box remove ubuntu/jammy64`
+
+#### vagrant up
+
+**Command:** `vagrant up`
+
+Once your Vagrantfile has been created the next step to launch the virtual machine via Vagrant is through the vagrant up command.  You would issue the command from the same directory where the Vagrantfile is located. A vagrant up command looks in the local directory for a Vagrantfile to begin parsing. This command is akin to starting the virtual machine directly.  On the first run the Vagrantfile will be parsed and any settings in the virtual machine platform (VirtualBox in our case) will be changed. On subsequent runs the Vagrantfile will be ignored. **Note** - This command is issued not from inside the virtual machine but from the commandline of the host system.
+
+**Command:**  `vagrant up --provision`
+
+The `--provision` flag tells Vagrant to re-provision and re-read and parse the Vagrantfile and make any additional changes while launching the virtual machine. Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
+
+**Command:** `vagrant up --provider virtualbox | hyperv | docker | vmware | parallels`
+
+When using a Vagrant box from HashiCorp or any other it is a good idea to use the --provider flag to tell Vagrant which platform it will be virtualizing. This is optional but if you experience problems this is a good troubleshooting tip.
+
+#### vagrant reload
+
+**Command:** `vagrant reload`
+
+This is akin to a reboot or restart of a virtual machine. Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
+
+**Command:** `vagrant reload --provision`
+
+Will restart the system as well as re-read and parse the Vagrantfile. Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
+
+#### vagrant suspend
+
+**Command:** `vagrant suspend`
+
+This will put the virtual machine in suspend or pause move (standby) as opposed to running vagrant halt, which will power the virtual machine off.  Very handy to quickly resume work.  Don't expect the system to automatically put your virtual machine into standby if you are used to just closing the lid of your laptop. Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
+
+#### vagrant halt
+
+**Command:** `vagrant halt`
+Full shutdown of the virtual machine (power off). Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
+
+#### vagrant destroy
+
+**Command:** `vagrant destroy`
+
+This command is used to destroy the current instance of a virtual machine -- but not remove the source files.  This allows you to issue a vagrant up command and "start from scratch" without rebuilding or reinstalling the Vagrant Box. Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
+
+#### vagrant ssh
+
+**Command:** `vagrant ssh`
+
+This command is issues after the vagrant up command and allows you to establish an SSH session directly into the vagrant box, with a pre-setup username and password, with NO ASK set in the sudoers file, making for seamless entry.  You should never need to access and username or password in Vagrant as that defeats the purpose of Vagrant.  But for completeness's sake it is vagrant:vagrant. NOTE - the vagrant ssh command works perfectly by default on all Linux, macOS, and Windows 10 hosts.  
+
+#### vagrant plugin install
+
+**Command:** `vagrant plugin install vagrant-vbguest` or `vagrant plugin install vagrant-parallels`
+
+This command specifically enables the automatic installation of the VirtualBox Additions to enable VirtualBox specific features such as shared folders. The second command in needed if using Vagrant on a M-series Mac using Parallels Pro.
+
+### Vagrant Quick Command Tutorial
+
+Here is a small walk through to install 2 different Vagrant boxes:
+
+1. Create a directory called vagrant on your host system (not in a virtual machine)
+1. In that directory create 2 sub-directories; `jammy64` and `almalinux9`
+1. `cd` to the bionic64 directory and issue this command: `vagrant init ubuntu/jammy64`
+1. Issue the command `vagrant up`
+1. Upon successful boot, issue the command: `vagrant ssh` to connect to bionic64 virtual machine, then `exit` the ssh session
+1. Repeat the above steps in the centos7 directory and replace the init command in step 3 with: `vagrant init almalinux/9`
+1. In each directory issue the command `vagrant halt` or `vagrant suspend` to power down the VMs
+
+
 
 ### Answer Files
 
