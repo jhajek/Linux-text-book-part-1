@@ -472,15 +472,21 @@ Think of Vagrant as an abstraction layer between you and VirtualBox, Hyper-V, Pa
 * [Hyper-V](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview "Webpage Hyper-V") (Windows)
 * Parallels (MacOS)
 * VMware Workstation and Fusion Products (All)
-* KVM (linux)
+* [KVM](https://en.wikipedia.org/wiki/Kernel-based_Virtual_Machine "webpage for KVM") (linux)
 * [UTM](https://getutm.app/ "webpage for UTM") (MacOS)
-* [Proxmox](https://proxmox.com/en/ "webpage for Proxmox") (Linux)
 
-### Obtaining a Vagrant Box
+### Vagrant .box Format
 
-There are two ways to obtain a Vagrant Box (*.box file). The first way would be to obtain pre-made images from a site you trust (remember you are running other people's configuration and software in your place of work -- just be aware). The first place to look is from Vagrantup.com itself - [https://app.vagrantup.com/boxes/search](https://app.vagrantup.com/boxes/search "Vagrant box search"). Here you can search for boxes of other operating systems and versions. Most opensource companies release a pre-configured Vagrant Box all setup for you to test their software in one place.
+How can you manage multiple virtual machine platforms with a single abstraction? Vagrant handles its abstraction by using a file concept called a **box** or `*.box`. The box file is nothing more than a compressed archive containing two things:
 
-Using this facility you can simply run a command from the terminal: The command `vagrant init ubuntu/jammy64` would automatically construct a `Vagrantfile`, as well as retrieve an Ubuntu Jammy server based operating system box file. The second way is described later in the chapter; that is to build and add your own boxes.
+* A virtual hard drive 
+* A configuration file that tells the Vagrant provider which virtualization software to launch this with. 
+
+In the Packer section we built multiple `.box` files and plan to manage them with Vagrant. A `*.box` file that was made for the VirtualBox provider would contain a `*.vmdk` (hard drive) and an `*.ovf` file (meta-data and Virtual Machine settings file). 
+
+#### Vagrantfile
+
+We would need to provide each Vagrant `*.box` file with a config file called: **Vagrantfile**. This is a single cross platform settings file that on virtual machine boot is processed and will modify settings for the virtual machine at run time. There is a sample Vagrantfile later in this chapter. These two components are what is needed to run and manage Vagrant boxes.
 
 #### Intel vs Apple Silicon
 
@@ -497,9 +503,7 @@ This tutorial assumes you are using a Windows PC or an Intel based Mac PC. For t
     * This will add the needed plugin to allow you to use Parallels as a default provider for Vagrant
     * This will also work if you have Parallels Pro Edition on an Intel Mac
 
-#### Vagrant .box Format
 
-Vagrant handles its abstraction by using a file concept called a **box** or ```*.box```. The box file is nothing more than a compressed archive containing a virtual hard drive and a configuration file that tells the Vagrant provider which virtualization software to launch this with. For example a `*.box` file that was made for the VirtualBox provider would contain a `*.vmdk` (hard drive) and an `*.ovf` file (meta-data and Virtual Machine settings file). Each Vagrant `*.box` file needs a config file called: **Vagrantfile**. This is an abstraction file to modify settings for the virtual machine at run time. There is a sample Vagrantfile later in this chapter. These two components are what is needed to run and manage Vagrant boxes.
 
 #### vagrant init
 
