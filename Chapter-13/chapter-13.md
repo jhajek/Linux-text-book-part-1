@@ -521,11 +521,18 @@ mkdir noble64-vanilla-server
 mkdir noble64-vault-server
 ```
 
-Now we can execute the command to **add** each `.box`. This is necessary for Vagrant to be able to manage these virtual machines.
+Now we can execute the command to **add** each `.box`. This is necessary for Vagrant to be able to manage these virtual machines. Execute these commands in the directory where the `.box` files are located. There are two components to the `vagrant box add` command. We need to know the location of the `.box` file we are adding and then we need to give this `.box` file a name that Vagrant will use to reference the virtual machine. It is strongly recommended to have the `--name` value match the folder name you created in the prior step.
 
 ```bash
 vagrant box add ./ubuntu-vanilla-server-2026.box --name noble64-vanilla-server
 vagrant box add ./ubuntu-vault-server-2026.box --name noble64-vault-server
+```
+
+To check if the commands were successful, issue the `vagrant box list` command. You should see two entries:
+
+```bash
+noble64-vanilla-server       (virtualbox, 0, (amd64))
+noble64-vault-server         (virtualbox, 0, (amd64))
 ```
 
 ### Vagrant Box Initialization - vagrant init
