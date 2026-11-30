@@ -20,6 +20,10 @@ So far we have dealt with single virtual machine desktop operating systems. We h
 
 One of the main things that computers are good at is executing repetitive tasks. One of the things humans seem to dislike is repeating the same task. As a developer you will need hardware to test your code and then more hardware to run your code in production. As an Operations person, you have to maintain those systems and the code, while managing the lifecycle of the application.
 
+## Automation and Secrets Management
+
+Automation brings a few other issue along with it. Automation allows us to create large applications. It also introduces a concept pf `Secrets Management` -- this being all your Tokens, Passwords, and Authentication Keys.
+
 ### Mitchel Hashimoto
 
 ![*Mitchell Hashimoto*](images/Chapter-13/people/mh.png "mitchell hashimoto")
