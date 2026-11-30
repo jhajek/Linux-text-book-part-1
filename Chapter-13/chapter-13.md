@@ -461,9 +461,16 @@ If any part of the Packer build step fails or generates and error, Packer will r
 
 ### Packer Build Exercise
 
-In this exercise you will `clone` or `pull` via Git to make sure you have the textbook latest sample code, on your host operating system.
+In this exercise you will `clone` or `pull` via Git to make sure you have the textbook latest sample code, on your host operating system. Then you will build two f the Packer build templates provided in the sample code.
 
-`files` > `Chapter-13` > `packer-build-templates` > `build` (assuming you have completed the previous portions of this chapter.)
+From the terminal of you host OS, `cd` to the location of the build-templates:`files` > `Chapter-13` > `packer-build-templates`. Then choose the directory that matches your CPU architecture and execute the four Packer phases listed the section: **Packer - Putting it Together**. Upon successful build repeat the steps
+
+* ubuntu_24045_apple_silicon_mac-vanilla-server
+* ubuntu_24045_apple_silicon_mac_vault-server
+  * aarch64 (MacOS)
+* ubuntu_24045_vanilla-server
+* ubuntu_24045_vault-server
+  * amd64 (Linux and Windows)
 
 ## Managing Virtual Machine Images with Vagrant
 
