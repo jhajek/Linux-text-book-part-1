@@ -530,7 +530,7 @@ vagrant box add ./ubuntu-vault-server-2026.box --name noble64-vault-server
 
 #### Vagrant Box List Check
 
-To check if the commands were successful, issue the `vagrant box list` command. You should see two entries:
+To check if the commands were successful, issue the `vagrant box list` command. You should see these two entries:
 
 ```bash
 noble64-vanilla-server       (virtualbox, 0, (amd64))
@@ -539,7 +539,27 @@ noble64-vault-server         (virtualbox, 0, (amd64))
 
 ### Vagrant Box Initialization - vagrant init
 
-We need a `.box` file and we need a `Vagrantfile` to run our virtual machines. You have one `Vagrantfile` per-Vagrant box. The `vagrant init` command is how we create a Vagrantfile. What is a `Vagrantfile`? It is a simple configuration file for a standard set of values that can be reconfigured for virtual machines. By using the `Vagrantfile` abstraction layer you can reuse your configuration across different platforms. Here is a sample Vagrantfile, which is available in the book source code [files > Chapter-13 > vagrant-init-files](https://github.com/jhajek/Linux-text-book-part-1/tree/master/files/Chapter-13/vagrant-init-files "Vagrantfile"):
+We need a `.box` file and we need a `Vagrantfile` to run our virtual machines. You have one `Vagrantfile` per-Vagrant box. The `vagrant init` command is how we create a `Vagrantfile`. This is important, each Virtual machine controlled by Vagrant needs a `Vagrantfile`. We will use the directories we created in the previous step. Lets execute the following commands, assuming our `pwd` is in the `build` directory of the textbook sample code. Upon successful execution of this command you will find a file named `Vagrantfile` in each of these directories.
+
+```bash
+cd noble64-vanilla-server
+vagrant init noble64-vanilla-server
+# Watch out for your path
+cd ../noble64-vault-server
+vagrant init noble64-vault-server
+# Return to the build directory
+cd ../
+```
+
+#### Vagrant Box Initialiation - Vagrantfile
+
+> *"The primary function of the Vagrantfile is to describe the type of machine required for a project, and how to configure and provision these machines. Vagrantfiles are called Vagrantfiles because the actual literal filename for the file is Vagrantfile."*
+
+> *"Vagrant is meant to run with one Vagrantfile per project, and the Vagrantfile is supposed to be committed to version control. This allows other developers involved in the project to check out the code, run vagrant up, and be on their way. Vagrantfiles are portable across every platform Vagrant supports."*
+
+> "*The syntax of Vagrantfiles is Ruby, but knowledge of the Ruby programming language is not necessary to make modifications to the Vagrantfile, since it is mostly simple variable assignment. In fact, Ruby is not even the most popular community Vagrant is used within, which should help show you that despite not having Ruby knowledge, people are very successful with Vagrant.*"
+
+You can find a fully working sample `Vagrantfile`, available in the book source code [files > Chapter-13 > vagrant-init-files](https://github.com/jhajek/Linux-text-book-part-1/tree/master/files/Chapter-13/vagrant-init-files "Vagrantfile"):
 
 ```ruby
 
@@ -557,7 +577,7 @@ Vagrant.configure("2") do |config|
 
   # Every Vagrant development environment requires a box. You can search for
   # boxes at https://app.vagrantup.com/boxes/search.
-  config.vm.box = "ubuntu/jammy64"
+  config.vm.box = "noble-vanilla-server"
 
   # Disable automatic box update checking. If you disable this, then
   # boxes will only be checked for updates when the user runs
@@ -593,6 +613,7 @@ Vagrant.configure("2") do |config|
   #   vb.gui = true
   #
   #   # Customize the amount of memory on the VM:
+     vb.cpus = "2"
      vb.memory = "4096"
    end
   #
@@ -617,13 +638,7 @@ end
 
 ```
 
-### How Vagrant Benefits You
 
-> *If you are a developer[^154], Vagrant will isolate dependencies and their configuration within a single disposable, consistent environment, without sacrificing any of the tools you are used to working with (editors, browsers, debuggers, etc.). Once you or someone else creates a single Vagrantfile, you just need to vagrant up and everything is installed and configured for you to work. Other members of your team create their development environments from the same configuration, so whether you are working on Linux, Mac OS X, or Windows, all your team members are running code in the same environment, against the same dependencies, all configured the same way. Say goodbye to "works on my machine" bugs.*
-
-> *If you are an operations engineer, Vagrant gives you a disposable environment and consistent workflow for developing and testing infrastructure management scripts. You can quickly test things like shell scripts, Chef cookbooks, Puppet modules, and more using local virtualization such as VirtualBox or VMware. Then, with the same configuration, you can test these scripts on remote clouds such as AWS or RackSpace with the same workflow. Ditch your custom scripts to recycle EC2 instances, stop juggling SSH prompts to various machines, and start using Vagrant to bring sanity to your life.*
-
-> *If you are a designer, Vagrant will automatically set everything up that is required for that web app in order for you to focus on doing what you do best: design. Once a developer configures Vagrant, you do not need to worry about how to get that app running ever again. No more bothering other developers to help you fix your environment so you can test designs. Just check out the code, vagrant up, and start designing.*
 
 #### Storing Vagrantfiles
 
