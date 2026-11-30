@@ -453,27 +453,28 @@ packer build .
 
 ![*Packer Cache Directory on Windows*](images/Chapter-13/packer/cache.png "Packer Cache Directory on Windows")
 
-When running `packer build` command Packer will cache the the install media--the iso. You can set this location to a central directory as this will save time downloading the same media over and over. On Windows you can configure the `PACKER_CACHE_DIR` by setting a file location in your user account environment variables. On Linux and Mac you can set an environment variable in your user profile.
+When running `packer build .` command Packer will cache the the install media--the ISO. You can set this location to a central directory--this will save time downloading [the same media over and over](https://developer.hashicorp.com/packer/docs/configure#configure-the-cache-directory "webpage Packer Cache Dir"). On Windows you can configure the `PACKER_CACHE_DIR` by setting a file location in your user account environment variables. On Linux and Mac you can set an environment variable in your user profile.
 
 #### When Packer Fails
 
-If any part of the Packer build step fails or generates and error, Packer will roll back and delete any artifacts it has created. It won't leave you with broken items. Sometimes Packer fails right on the last step without much of an error message.  In this case I recommend just re-run the packer build command. Upon completion, cd into the build directory that was created during the post-processor process and go back to the beginning of the Vagrant Tutorial and the section regarding using vagrant box add of custom boxes.
+If any part of the Packer build step fails or generates and error, Packer will roll back and delete any artifacts it has created. It won't leave you with broken items. In this case I recommend just re-run the packer build command.
 
-## The Problem Vagrant Solves
+## Managing Virtual Machine Images with Vagrant
 
-At that time, [HashiCorp](https://hashicorp.com "HashiCorp") was born. This was in 2010 and Mitchell's first task was easing the deployment, connection, and most importantly abstracting the network address translation between host and guest operating systems. He created [Vagrant](https://vagrantup.com "Vagrant") to do just this. 
+> *"Vagrant is a tool for building and distributing development environments."*
 
-![*HashiCorp Stack*](images/Chapter-13/hashi/hashistack.png "hashi-stack")
+Now that we have built virtual machine images with Packer, we need a way to automate and standardize the management of these virtual machines. The tool for this is Hashicorp Vagrant.
 
 ### Vagrant as an Abstraction Layer
 
-Think of Vagrant as an abstraction layer between you and VirtualBox, Hyper-V, Parallels, or even VMware Workstation. It is written in the Ruby Language and comes as a self-contained binary that runs across all platforms. Vagrant just acts as an interface to your virtualization software. Vagrant initially was a VirtualBox only product but has moved to be an abstraction layer now for multiple virtualization and container platforms.
+Think of Vagrant as an abstraction layer between you and VirtualBox, Hyper-V, Parallels, or even VMware Workstation. It is written in the Ruby Language and comes as a self-contained binary that runs across all platforms. Vagrant acts as an interface to your virtualization software. Vagrant initially was a VirtualBox only product but has moved to be an abstraction layer now for multiple virtualization and container platforms.
 
-* Hyper-V
-* Parallels 
-* VMware Workstation and Fusion Products
-* KVM
-* And others via a plugin system
+* [Hyper-V](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview "Webpage Hyper-V") (Windows)
+* Parallels (MacOS)
+* VMware Workstation and Fusion Products (All)
+* KVM (linux)
+* [UTM](https://getutm.app/ "webpage for UTM") (MacOS)
+* [Proxmox](https://proxmox.com/en/ "webpage for Proxmox") (Linux)
 
 ### Obtaining a Vagrant Box
 
