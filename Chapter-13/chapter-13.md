@@ -26,7 +26,7 @@ In the previous chapters we looked at deploying a WordPress blog server. We are 
 
 ### History of Hashicorp
 
-![*Mitchell Hashimoto[^153]*](images/Chapter-13/people/HashiCorp_Founders.png "Image Hashicorp Founders")
+![*Mitchell Hashimoto and Armon Dadgar[^ch13f153]*](images/Chapter-13/people/HashiCorp_Founders.png "Image Hashicorp Founders")
 
 Beginning 2010, as students at the University of Washington, Mitchell Hashimoto and Armon Dadgar had a challenge. They wanted to develop web applications and they wanted to develop them in "production-like" environments. They didn't have access to server class hardware, but they did had access to computing via laptops and desktops. They also, at the time, had access to VirtualBox. They realized that a good majority of developers/classmates where using VirtualBox to run, build, and test systems on their local machines and laptops. They started a few software projects, [Vagrant](https://developer.hashicorp.com/vagrant "webpage for Hashicorp Vagrant") and [Packer](https://developer.hashicorp.com/packer "webpage for Hashicorp Packer"), and then formed a company in 2012 named: [Hashicorp](https://en.wikipedia.org/wiki/HashiCorp "wikipedia page for Hashicorp"). 
 
@@ -388,11 +388,11 @@ vboxmanage = [["modifyvm", "{{.Name}}", "--nat-localhostreachable1", "on"]]
 prlctl = [["set", "{{.Name}}","--bios-type", "efi-arm64" ],["set", "{{.Name}}","--device-del", "sound0"]]
 ```
 
-### Packer, Putting it Together
+### Packer - Putting it Together
 
-There are two key commands to use in Packer, assuming you have added the packer executable to your system path. First type: packer -v and see if you get version information output.
+There are essentially 4 steps to putting it all together. The first two, `packer --version` and `packer init .` only are executed once ever on a system. The remaining two: `packer validate .` and `packer build .` are executed every time you build a virtual machine image.
 
-**Command:** `packer -v`
+#### Version Check
 
 Execute this command to see if you get a version output. If this command throws an error -- go back and check the PATH & INSTALL section and make sure you have closed and reopened your shell.
 
@@ -400,9 +400,13 @@ Execute this command to see if you get a version output. If this command throws 
 packer --version
 ```
 
-**Command:** `packer init .`
+#### Initialize Plugins
 
-This command only needs to be run once, the first time before you use a builder. This command will retrieve the plugin needed for your particular builder. Here are two examples using VirtualBox and Parallels.
+This command only needs to be run once, the first time before you use a builder. This command will retrieve the plugins needed for your particular builder and post-processor. If you miss the `init` step, Packer will catch it and give you a warning that it needs to be run.
+
+```bash
+packer init .
+```
 
 ```json
 // https://developer.hashicorp.com/packer/integrations/hashicorp/virtualbox
@@ -427,17 +431,15 @@ packer {
 }
 ```
 
-**Command:**  `packer validate .`
+#### Validate Syntax
 
-This command will check the syntax of your `*.hcl` packer template for syntax errors or missing brackets. It will not check logic but just syntax. Good idea to run it to make sure everything is in order. Using the samples provided in the GitHub repo you can validate the `*.hcl` templates. If all is correct your will receive a message stating: *The configuration is valid*.
+This command will check the syntax of your `*.hcl` packer template for syntax errors or missing brackets. It will not check logic but just syntax. Good idea to run it to make sure everything is in order. Using the samples provided in the GitHub repo you can validate the `*.hcl` templates. If all is correct your will receive a message stating: *The configuration is valid*. # Assume you are in the directory that has your `variables.pkr.hcl` file and your `*.pkr.hcl` build template
 
 ```bash
-# Assume you are in the directory that has your variables.pkr.hcl file and
-# your .pkr.hcl build template
 packer validate .
 ```
 
-**Command:**  `packer build .`
+#### Build the Virtual Machine Image
 
 This command will build the `source` blocks mentioned in the `build` block. There are commandline options you can use for building portions of the `build` block and for debugging using the `only` and `except` option.
 
@@ -445,11 +447,13 @@ This command will build the `source` blocks mentioned in the `build` block. Ther
 packer build .
 ```
 
+#### Caching Installation ISOs
+
 **Packer Environment Variables:** `PACKER_CACHE_DIR`
 
 ![*Packer Cache Directory on Windows*](images/Chapter-13/packer/cache.png "Packer Cache Directory on Windows")
 
-When running `packer build` command Packer will cache the the install media--the iso. You can set this location to a central directory as this will save time downloading the same media over and over. On Windows you can configure the `PACKER_CACHE_DIR` by setting a file location in your user account environment variables. In Linux and Mac you can set an environment variable in your user profile.
+When running `packer build` command Packer will cache the the install media--the iso. You can set this location to a central directory as this will save time downloading the same media over and over. On Windows you can configure the `PACKER_CACHE_DIR` by setting a file location in your user account environment variables. On Linux and Mac you can set an environment variable in your user profile.
 
 #### When Packer Fails
 
@@ -1330,7 +1334,7 @@ Using the Vagrant Box you built in step two, with in that box -- follow the inst
 
 #### Footnotes
 
-[^153]: By Kyle Jones - HashiCorp, <a href="https://creativecommons.org/licenses/by-sa/4.0" title="Creative Commons Attribution-Share Alike 4.0">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/Special:Redirect/page/137543925">Link</a>
+[^ch13f153]: By Kyle Jones - HashiCorp, <a href="https://creativecommons.org/licenses/by-sa/4.0" title="Creative Commons Attribution-Share Alike 4.0">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/Special:Redirect/page/137543925">Link</a>
 
 [^154]: [https://www.vagrantup.com/docs/why-vagrant/](https://www.vagrantup.com/docs/why-vagrant/ "Why try Vagrant?")
 
