@@ -22,7 +22,7 @@ One of the main things that computers are good at is executing repetitive tasks.
 
 ## Automation Project
 
-In the previous chapters we looked at deploying a WordPress blog server. We are now going to recreate this project by *automating*** all of the manual work we did and create the entire server OS and application via **automation**. To do this we will need to introduce two pieces of software: [Hashicorp Packer](https://developer.hashicorp.com/packer "webpage for Hashicorp Packer") for `OS artifact creation` and [Hashicorp Vault](https://developer.hashicorp.com/vault "webpage for Hashicorp Vault") for `secrets management`. These are the two main issues that automation brings about. Automation allows us to create large applications and automate the installation of Operating systems. It also introduces a concept pf `Secrets Management` -- this being all your Tokens, Passwords, and Authentication Keys.
+In the previous chapters we looked at deploying a WordPress blog server. We are now going to recreate this project by *automating*** all of the manual work we did and create the entire server OS and application via **automation**. To do this we will need to introduce two pieces of software: [Hashicorp Packer](https://developer.hashicorp.com/packer "webpage for Hashicorp Packer") for `OS artifact creation` and [Hashicorp Vault](https://developer.hashicorp.com/vault "webpage for Hashicorp Vault") for `secrets management`. These are the two main issues that automation brings about. Automation allows us to create large applications and automate the installation of Operating systems. It also introduces a concept of `Secrets Management` -- this being all your Tokens, Passwords, and Authentication Keys.
 
 ### The Problem Packer Solves
 
@@ -310,7 +310,7 @@ post-processor "parallels" {
 
 #### Inline Shell Script Execution
 
-Provisioners allow you to have multiple provision scripts. Some people like to split functionality over multiple shell scripts or use multiple methods. The `shell` provisioner also has the capability to execute inline Linux commands, incase you need to setup some internal structure. Also you can use this method to copy code into the Virtual Machine you are created. If you clone a Git repo to your local system, you can copy that application code directly into your virtual machine as Packer is building it.
+Provisioners allow you to have multiple provision scripts. Some people like to split functionality over multiple shell scripts or use multiple methods. The `shell` provisioner also has the capability to execute inline Linux commands, in case you need to setup some internal structure. Also you can use this method to copy code into the Virtual Machine you are created. If you clone a Git repo to your local system, you can copy that application code directly into your virtual machine as Packer is building it.
 
 ```json
 // Executing inline shell commands
