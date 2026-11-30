@@ -638,25 +638,9 @@ end
 
 ```
 
-
-
-#### Storing Vagrantfiles
-
-Let us start by creating a sub-directory with the same box name to house the Vagrantfile.
-
-> *"The primary function of the Vagrantfile is to describe the type of machine required for a project, and how to configure and provision these machines. Vagrantfiles are called Vagrantfiles because the actual literal filename for the file is Vagrantfile."*
-
-> *"Vagrant is meant to run with one Vagrantfile per project, and the Vagrantfile is supposed to be committed to version control. This allows other developers involved in the project to check out the code, run vagrant up, and be on their way. Vagrantfiles are portable across every platform Vagrant supports."*
-
-> "*The syntax of Vagrantfiles is Ruby, but knowledge of the Ruby programming language is not necessary to make modifications to the Vagrantfile, since it is mostly simple variable assignment. In fact, Ruby is not even the most popular community Vagrant is used within, which should help show you that despite not having Ruby knowledge, people are very successful with Vagrant.*"
-
-![*Suggested Folder Hierarchy*](images/Chapter-13/vagrant/directory.png "Suggested Directory Structure")
-
-In this example I created the directory `vagrant` under `Documents`. Once you have created these folders, `cd` into one. For instance take the `jammy64` or `almalinux9` directories. You would `cd` into `jammy64` directory and type: `vagrant init ubuntu/jammy64`. This will create the `Vagrantfile` that points and works with the jammy64 vagrant box. The idea behind the `Vagrantfile` is that it has a shorthand syntax that is universally translated by Vagrant into specific virtualization platforms. The Vagrantfile handles all the properties that could be set (such as RAM, CPU, shared drives, port forwarding, networking, and so forth).
-
 ### Vagrant Box Commands
 
-When executing the `vagrant box` command from the command line (in Windows recommend using PowerShell Core) you will see this list of subcommands below, but we will primarily use just the first three:
+When executing the `vagrant box` command from the command line, you will see this list of subcommands below, but we will primarily use just the first three:
 
 * `add`
 * `list`
@@ -664,37 +648,6 @@ When executing the `vagrant box` command from the command line (in Windows recom
 * `outdated`
 * `repackage`
 * `update`
-
-#### vagrant box add
-
-```bash
-vagrant box add
-```
-
-The first command **add** is the command we will use to add boxes (either of the two methods) from above. These are all premade systems made with Packer.io and [distributed by HashiCorp](https://app.vagrantup.com/boxes/search "Vagrant Search").  
-
-The tutorial on vagrantup.com will walk you through this but a small example (try any of these especially if you are not familiar with these platforms).
-
-* `vagrant box add almalinux/9` (Official Almalinux 9 Red Hat Clone release)
-* `vagrant box add rockylinux/9` (Official Rocky Linux 9 Red Hat Clone release)
-* `vagrant box add terrywang/archlinux` (user provided Arch Linux distro)
-* `Vagrant box add opensuse/Tumbleweed.x86_64` (Suse rolling release official distro)
-* `vagrant box add freebsd/FreeBSD-14.0-CURRENT` (official FreeBSD vagrant box)
-* `vagrant box add ubuntu/jammy64` (Canonical--Ubuntu 22.04 parent company - provided)
-* `vagrant box add debian/bookworm64` (Official Debian Bookworm release)
-
-For those using M-series Macs and Parallels you will need to replace the names of the Boxes in the demos with these two that have been prepared for M-series macs and parallels
-
-* `bento/ubuntu-22.04`
-* `almalinux/9`
-
-1. `mkdir jammy64`
-1. `cd jammy64`
-1. `vagrant init bento/ubuntu-22.04` 
-  
-1. `mkdir almalinux9`
-1. `cd almalinux9` 
-1. `vagrant init almalinux/9`
 
 ### Vagrant commands
 
@@ -781,17 +734,11 @@ This command specifically enables the automatic installation of the VirtualBox A
 
 ### Vagrant Quick Command Tutorial
 
-Here is a small walk through to install 2 different Vagrant boxes:
-
-1. Create a directory called vagrant on your host system (not in a virtual machine)
-1. In that directory create 2 sub-directories; `jammy64` and `almalinux9`
-1. `cd` to the bionic64 directory and issue this command: `vagrant init ubuntu/jammy64`
-1. Issue the command `vagrant up`
-1. Upon successful boot, issue the command: `vagrant ssh` to connect to bionic64 virtual machine, then `exit` the ssh session
-1. Repeat the above steps in the centos7 directory and replace the init command in step 3 with: `vagrant init almalinux/9`
-1. In each directory issue the command `vagrant halt` or `vagrant suspend` to power down the VMs
-
-
+1. `cd` to the `noble64-vault-server` directory
+1. Issue the `vagrant up` commmand
+1. Issues the `vagrant ssh` command to connect remotely to the server
+1. Over SSH issue the `exit` command to exit the SSH session
+1. Issue the `vagrant halt` command to poweroff the virtual machine
 
 ### Answer Files
 
