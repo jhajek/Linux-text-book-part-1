@@ -14,6 +14,7 @@ variable "build_artifact_location" {
   type = string
   default = "../build/"
 }
+
 variable "iso_url" {
   type = string
   default = "https://cdimage.ubuntu.com/releases/24.04.5/release/ubuntu-24.04.5-live-server-arm64.iso"

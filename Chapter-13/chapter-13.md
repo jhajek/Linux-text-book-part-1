@@ -167,22 +167,9 @@ The majority of this information is taken from [https://developer.hashicorp.com/
 1. VMware
 1. Yandex.Cloud
 
-#### How the Operating System gets installed
-
-In the builder, there is an iso_url and iso_checksum values that will retrieve installation media and run a checksum against it to make sure that the file is not damaged or corrupt.
-
-```json
-{
-iso_checksum = "${var.iso_checksum}"
-iso_urls     = "${var.iso_url}"
-}
-```
-
-This URL is the actual remote location of the install media which will be retrieved and cached into a directory named packer_cache. The iso file will be renamed with the iso_checksum. Subsequent packer_build commands will use this cached iso media. In Windows and MacOS you can define an `environment variable` called `PACKER_CACHE_DIR` to enable centralized iso caching.
-
 ### Source Block
 
-The source block takes two options, the type of virtual machine artifact you are making and the name you are giving this block. A build template can include multiple blocks for building multiple vms simultaneously.
+The source block takes two options, the type of virtual machine artifact you are making (**the builder**) and the name you are giving this block. A build template can include multiple blocks for building multiple vms simultaneously.
 
 ```json
 {
@@ -204,45 +191,93 @@ boot_command = [
 }
 ```
 
-These remaining values are all the customizable settings you would configure in a manual install or via the Settings menu options. Code such as adding multiple disks or using UEFI to boot the system.
+#### How the Operating System gets installed
+
+In the builder, there is an iso_url and iso_checksum values that will retrieve installation media and run a checksum against it to make sure that the file is not damaged or corrupt. The all three blocks can read values from a `variables.pkr.hcl` file. This is a good strategy to use as it allows us to make a single template for all our values and change them at run time.
 
 ```json
 {
+iso_checksum = "${var.iso_checksum}"
+iso_urls     = "${var.iso_url}"
+}
+```
+
+This URL is the actual remote location of the install media which will be retrieved via http and cached into a directory named packer_cache by default. The iso file will be renamed with the iso_checksum. Subsequent packer_build commands will use this cached iso media. In Windows and MacOS you can define an `environment variable` called `PACKER_CACHE_DIR` to enable centralized iso caching.
+
+#### variables.pkr.hcl - sample content
+
+```json
+variable "memory_amount" {
+  type =  string
+  default = "4096"
+}
+
+variable "iso_url" {
+  type = string
+  default = "https://cdimage.ubuntu.com/releases/24.04.5/release/ubuntu-24.04.5-live-server-arm64.iso"
+}
+
+variable "iso_checksum" {
+  type = string
+  default = "file:https://cdimage.ubuntu.com/ubuntu/releases/24.04.5/release/SHA256SUMS"
+}
+
+```
+
+#### Packer init section
+
+These remaining values are all the customizable settings you would configure in a manual install or via the Settings menu options.
+
+```json
+locals { timestamp = regex_replace(timestamp(), "[- TZ:]", "") }
+
+packer {
+  required_plugins {
+    virtualbox = {
+      source  = "github.com/hashicorp/virtualbox"
+      version = "~> 1"
+    }
+      vagrant = {
+      version = "~> 1"
+      source = "github.com/hashicorp/vagrant"
+    }
+  }
+}
+
+source "virtualbox-iso" "ubuntu-vanilla-server" {
+    boot_command = [
+        "e<wait>",
+        "<down><down><down>",
+        "<end><bs><bs><bs><bs><wait>",
+        "autoinstall ds=nocloud-net\\;s=http://{{ .HTTPIP }}:{{ .HTTPPort }}/ ---<wait>",
+        "<f10><wait>"
+      ]
   boot_wait               = "5s"
   disk_size               = 35000
   guest_additions_path    = "VBoxGuestAdditions_{{ .Version }}.iso"
   guest_os_type           = "Ubuntu_64"
-  # Ubuntu answer file is located in the subiquity/http directory
   http_directory          = "subiquity/http"
   http_port_max           = 9200
   http_port_min           = 9001
-  // Boot with UEFI not BIOS
-  firmware                = "efi"
-  // Use virtio drivers not SATA interface in the VM
-  hard_drive_interface    = "virtio"
-  // Add three additional harddrives at boot of 15GB each
-  disk_additional_size    = [15000,15000,15000]
-  rtc_time_base           = "UTC"
-  // https://www.virtualbox.org/manual/ch06.html
-  nic_type                = "virtio"
   iso_checksum            = "${var.iso_checksum}"
-  iso_urls                = "${var.iso_url}"
+  iso_urls                = ["${var.iso_url}"]
   shutdown_command        = "echo 'vagrant' | sudo -S shutdown -P now"
-  // Username and passowrd configured in the subiquity/http/user-data file
   ssh_username            = "vagrant"
   ssh_password            = "${var.user-ssh-password}"
-  // Timeout incase the process takes too long or hangs
-  ssh_timeout             = "45m"
+  ssh_timeout             = "25m"
+  nic_type                = "virtio"
+  chipset                 = "ich9"
+  gfx_vram_size           = "16"
+  gfx_controller          = "vboxvga"
+  #hard_drive_interface    = "virtio"
   cpus                    = 2
-  // Defined in the variables.pkr.hcl standard file 
   memory                  = "${var.memory_amount}"
-  // Change to --nat-localhostreachable1 
-  // forced by https://github.com/hashicorp/packer/issues/12118
   vboxmanage              = [["modifyvm", "{{.Name}}", "--nat-localhostreachable1", "on"]]
   virtualbox_version_file = ".vbox_version"
-  vm_name                 = "jammy-server"
+  vm_name                 = "ubuntu-vanilla-server"
   headless                = "${var.headless_build}"
 }
+
 ```
 
 ### Build Block
