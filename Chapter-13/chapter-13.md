@@ -20,9 +20,9 @@ So far we have dealt with single virtual machine desktop operating systems. We h
 
 One of the main things that computers are good at is executing repetitive tasks. One of the things humans seem to dislike is repeating the same task. As a developer you will need hardware to test your code and then more hardware to run your code in production. As an Operations person, you have to maintain those systems and the code, while managing the lifecycle of the application.
 
-## Automation and Secrets Management
+## Automation Project
 
-Automation brings a few other issue along with it. Automation allows us to create large applications. It also introduces a concept pf `Secrets Management` -- this being all your Tokens, Passwords, and Authentication Keys.
+In the previous chapters we looked at deploying a WordPress blogging server. We are now going to recreate this project by taking all of the manual work we did and we will create the entire server OS and application at a single time. To do this we will need to introduce two pieces of software: Hashicorp Packer for `OS artifact creation` and Hashicorp Vault for `secrets management`. These are the two main issues that automation brings about. Automation allows us to create large applications and automate the installation of Operating systems. It also introduces a concept pf `Secrets Management` -- this being all your Tokens, Passwords, and Authentication Keys.
 
 ### Mitchel Hashimoto
 
