@@ -154,6 +154,7 @@ The majority of this information is taken from [https://developer.hashicorp.com/
 1. OpenStack
 1. Oracle
 1. Outscale
+1. Proxmox
 1. Parallels
 1. ProfitBricks
 1. QEMU
