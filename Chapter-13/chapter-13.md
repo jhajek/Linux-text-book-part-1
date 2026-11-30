@@ -127,7 +127,6 @@ build {
     output = "${var.build_artifact_location}{{ .BuildName }}-${local.timestamp}.box"
   }
 }
-
 ```
 
 #### Important Packer Blocks
@@ -230,7 +229,6 @@ variable "iso_checksum" {
   type = string
   default = "file:https://cdimage.ubuntu.com/ubuntu/releases/24.04.5/release/SHA256SUMS"
 }
-
 ```
 
 #### Packer init section
@@ -340,7 +338,7 @@ provisioner "shell" {
 
 This final part of the build block is where you can convert your original artifact into 1 of the 30_ other virtualization formats that come built in with Packer. This is one of the chief benefits that you can build a virtual machine for VirtualBox, Parallels, Proxmox, VMware, and Amazon EC2 all from a single source.
 
-Packer has the ability to build a virtual machine or OS Container once and export it to many different types of platforms in a single execution stretch.  The initial artifact can be exported and converted across all of the formats listed below. Therein lies the power of Packer as you can deploy your production environment to any platform for any person: Dev, QA, Test, Ops, Sec, and so forth.
+Packer has the ability to build a virtual machine or OS Container once and export it to many different types of platforms in a single execution stretch. The initial artifact can be exported and converted across all of the formats listed below. Therein lies the power of Packer as you can deploy your production environment to any platform for any person: Dev, QA, Test, Ops, Sec, and so forth.
 
 Once the Build step and Provision step are complete the last step (which is optional) is the post-processor step. This is where you can convert your base image you built into various other formats. Note that the directory named "build" is completely arbitrary and was created by me as it made sense.
 
@@ -492,7 +490,7 @@ Think of Vagrant as an abstraction layer between you and VirtualBox, Hyper-V, Pa
 
 ### Vagrant .box Format
 
-How can you manage multiple virtual machine platforms with a single abstraction? Vagrant handles its abstraction by using a file concept called a **box** or `*.box`. The box file is nothing more than a compressed archive containing two things:
+How can you manage multiple virtual machine platforms with a single abstraction? Vagrant handles its abstraction by using a **box** file (`*.box`). The box file is nothing more than a compressed archive containing two things:
 
 1) A virtual hard drive 
 2) A configuration file that tells the Vagrant provider which virtualization software to launch this with. 
@@ -542,16 +540,19 @@ noble64-vault-server         (virtualbox, 0, (amd64))
 We need a `.box` file and we need a `Vagrantfile` to run our virtual machines. You have one `Vagrantfile` per-Vagrant box. The `vagrant init` command is how we create a `Vagrantfile`. This is important, each Virtual machine controlled by Vagrant needs a `Vagrantfile`. We will use the directories we created in the previous step. Lets execute the following commands, assuming our `pwd` is in the `build` directory of the textbook sample code. Upon successful execution of this command you will find a file named `Vagrantfile` in each of these directories.
 
 ```bash
+# cd into the first directory containing a .box file
 cd noble64-vanilla-server
+# Issue the command to create a Vagrantfile to manage this vm
 vagrant init noble64-vanilla-server
 # Watch out for your path
 cd ../noble64-vault-server
+# Issue the command to create a Vagrantfile to manage this vm
 vagrant init noble64-vault-server
 # Return to the build directory
 cd ../
 ```
 
-#### Vagrant Box Initialiation - Vagrantfile
+#### Vagrant Box Initialization - Vagrantfile
 
 > *"The primary function of the Vagrantfile is to describe the type of machine required for a project, and how to configure and provision these machines. Vagrantfiles are called Vagrantfiles because the actual literal filename for the file is Vagrantfile."*
 
@@ -674,16 +675,16 @@ ubuntu/jammy64             (virtualbox, 20230720.0.0)
 
 **Command:** `vagrant box remove`
 
-The same way that you add boxes you can remove them from your list.  You need to know the name of the box that was added, run a vagrant box list command and find the name that way.  The below commands would remove the boxes added in the previous section.
+The same way that you add boxes you can remove them from your list. You need to know the name of the box that was added, run a vagrant box list command and find the name that way. The below commands would remove the boxes added in the previous section.
 
-* `vagrant box remove almalinux/9`
-* `vagrant box remove ubuntu/jammy64`
+* `vagrant box remove noble64-vanilla-server`
+* `vagrant box remove noble64-vault-server`
 
 #### vagrant up
 
 **Command:** `vagrant up`
 
-Once your Vagrantfile has been created the next step to launch the virtual machine via Vagrant is through the vagrant up command.  You would issue the command from the same directory where the Vagrantfile is located. A vagrant up command looks in the local directory for a Vagrantfile to begin parsing. This command is akin to starting the virtual machine directly.  On the first run the Vagrantfile will be parsed and any settings in the virtual machine platform (VirtualBox in our case) will be changed. On subsequent runs the Vagrantfile will be ignored. **Note** - This command is issued not from inside the virtual machine but from the commandline of the host system.
+Once your Vagrantfile has been created the next step to launch the virtual machine via Vagrant is through the vagrant up command. You would issue the command from the same directory where the Vagrantfile is located. A vagrant up command looks in the local directory for a Vagrantfile to begin parsing. This command is akin to starting the virtual machine directly. On the first run the Vagrantfile will be parsed and any settings in the virtual machine platform (VirtualBox in our case) will be changed. On subsequent runs the Vagrantfile will be ignored. **Note** - This command is issued not from inside the virtual machine but from the commandline of the host system.
 
 **Command:**  `vagrant up --provision`
 
@@ -718,7 +719,7 @@ Full shutdown of the virtual machine (power off). Note - This command is issued 
 
 **Command:** `vagrant destroy`
 
-This command is used to destroy the current instance of a virtual machine -- but not remove the source files.  This allows you to issue a vagrant up command and "start from scratch" without rebuilding or reinstalling the Vagrant Box. Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
+This command is used to destroy the current instance of a virtual machine -- but not remove the source files. This allows you to issue a vagrant up command and "start from scratch" without rebuilding or reinstalling the Vagrant Box. Note - This command is issued not from inside the virtual machine but from the commandline of the host system.
 
 #### vagrant ssh
 
@@ -732,7 +733,7 @@ This command is issues after the vagrant up command and allows you to establish 
 
 This command specifically enables the automatic installation of the VirtualBox Additions to enable VirtualBox specific features such as shared folders. The second command in needed if using Vagrant on a M-series Mac using Parallels Pro.
 
-### Vagrant Quick Command Tutorial
+### Vagrant Quick Command Summary
 
 1. `cd` to the `noble64-vault-server` directory
 1. Issue the `vagrant up` commmand
@@ -740,102 +741,7 @@ This command specifically enables the automatic installation of the VirtualBox A
 1. Over SSH issue the `exit` command to exit the SSH session
 1. Issue the `vagrant halt` command to poweroff the virtual machine
 
-### Answer Files
-
-Most operating system installations are designed for a manual install process. This makes sense as for almost 40 years we have been using PC's (Personal Computers). A first step in automating the install process is to automate the answering of the installation questions.  This is the most repetitive process of the install, as well as something that is not conducive to the human, as you spend most of your time waiting.  
-
-#### Fedora and Kickstart
-
-The first solution came from Sun in 1994 and was called [Jumpstart](https://en.wikipedia.org/wiki/JumpStart_(Solaris) "jumpstart"). This was used to hold installation information and as a target system was booted, it would communicate to the Jumpstart server and complete the entire install over the network, OS and handle configuration.
-
-The next phase came in Linux with Fedora creating the [Kickstart](https://docs.fedoraproject.org/en-US/fedora/f28/install-guide/appendixes/Kickstart_Syntax_Reference/#appe-kickstart-syntax-reference "Kickstart Reference") answer file system. Kickstart does not handle the part of OS install, but the OS configuration and software retrieval/installation. Kickstart files can be generated from a template or scratch or upon a successful install a default kickstart is located in the location `/root/anaconda-ks.cfg`. Examples and explanation resources can be found here:
-
-* [Fedora Kickstart Reference](https://docs.fedoraproject.org/en-US/fedora/f28/install-guide/appendixes/Kickstart_Syntax_Reference/#appe-kickstart-syntax-reference "Fedora Kickstart Reference")
-* [AlmaLinux Kickstart Guide](https://onezeroone.dev/example-almalinux-kickstart/ "CentOS Kickstart Reference")
-
-#### Debian and Preseed
-
-[Debian pressed template](https://help.ubuntu.com/lts/installation-guide/amd64/apb.html "Preseed") Debian created their own answer file system called [preseed]. You can interrupt a manual install and point to a preseed file, but it needs to be done over the network. When you are installing an operating system you don't yet have a filesystem to read files from! Preseed Used for all Debian based server installs - example and explanation resources can be found here:
-
-* [Sample Preseed Template](https://help.ubuntu.com/lts/installation-guide/example-preseed.txt "Preseed Template")
-
-#### Ubuntu and Subiquity
-
-Ubuntu has moved off of using preseed and to a tool named `autoinstall` which is part of the installer named `Subiquity`. [Autoinstalls](https://ubuntu.com/server/docs/install/autoinstall "webpage for autoinstalls") for the new server installer differ from preseeds in the following main ways:
-
-* The format is completely different (cloud-init config, usually YAML, vs. debconf-set-selections format)
-* When the answer to a question is not present in a preseed, d-i stops and asks the user for input
-  * Autoinstalls are not like this
-  * By default, if there is any autoinstall config at all the installer takes the default for any unanswered question (and fails if there is no default).
-* You can designate particular sections in the config as “interactive”, which means the installer will still stop and ask about those.
-
-Subiquity installer makes use of `cloud-init` and its Cloud-config can be used to deliver the autoinstall data to the installation environment.
-
-### Ubuntu Subiquity Autoinstaller
-
-```yaml
-autoinstall:
-  version: 1
-  # https://askubuntu.com/questions/1261451/how-to-generate-crypted-password-for-auto-install
-  identity:
-    hostname: ubuntu-server
-    # Generate a new hashed password on the Linux Command Line: 
-    # printf 'vagrant' | openssl passwd -6 -salt 'qoazpFv0h6' -stdin
-    # The above command will generate the salted password of "vagrant"
-    # Output shortened for print 
-    password: '$6$qoazpFv0h6$1i0uxiM32aszgrgyYjv/2FLq73.TV2DCHOGi6nuiZoa......'
-    username: vagrant
-  early-commands:
-  # If we install the SSH server using the subiquity `ssh` configuration then 
-  # port 22 gets opened up to packer _before the requisite configuration has 
-  # been done to allow Packer to SSH on to the guest O/S. This results in a
-  # failed build as Packer exceeds its SSH permitted number of SSH handshake
-  # attempts.
-  #
-  # To ensure this doesn't happen we stop the SSH service until right at the
-  # end when we re-enable it
-  # using a late-command.
-    - sudo systemctl stop ssh    
-  # Create the default harddrive as LVM so we can extend it later
-  storage:
-    layout:
-      name: lvm
-  # Default set of packages to install    
-  packages:
-    - ubuntu-server-minimal
-    - bc
-    - curl
-    - wget
-    - uuid
-    - git
-    - build-essential
-  # How to configure the network
-  network:
-    network:
-      version: 2
-      ethernets:
-        enp0s3:
-          dhcp4: true
-          dhcp-identifier: mac
-  # Automatically enable the openssh-server and disable password authentication
-  ssh:
-    allow-pw: false
-    install-server: true
-    # Adding the Vagrant initial insecure public key - that will be replaced, 
-    # new key pair generated, upon launch
-    # Key retrieved from
-    # https://github.com/hashicorp/vagrant/blob/master/keys/vagrant.pub
-    # key content shortened for display purposes...
-    authorized-keys:
-      - 'ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQE.... vagrant insecure public key'    
-  late-commands:
-    - "echo 'Defaults:vagrant !requiretty' > /target/etc/sudoers.d/vagrant"
-    - "echo 'vagrant ALL=(ALL) NOPASSWD: ALL' >> /target/etc/sudoers.d/vagrant"
-    - "chmod 440 /target/etc/sudoers.d/vagrant"
-    - sudo systemctl start ssh
-```
-
-### Putting Vagrant and Packer together
+### Putting Vagrant and Packer Together
 
 How then do we build our own artifacts with Packer to manage them? Here is an end-to-end example using some sample code provided in the source code repo of the book. This example will use a prepared Packer build template to install and configure a Vanilla version of Ubuntu Server. Then add the prepared Vagrant Box file to Vagrant, create a Vagrantfile and then start the virtual machine and then `ssh` into the box via Vagrant.
 
@@ -843,7 +749,7 @@ How then do we build our own artifacts with Packer to manage them? Here is an en
 
 # clone the source code from the book to get the sample files
 # git clone https://github.com/jhajek/Linux-text-book-part-1.git
-cd Linux-text-book-part-1/files/Chapter-13/packer-build-templates/ubuntu_24043_vanilla-server
+cd Linux-text-book-part-1/files/Chapter-13/packer-build-templates/ubuntu_24045_vanilla-server
 packer init .
 packer validate .
 packer build .
@@ -851,14 +757,14 @@ packer build .
 # Upon completion of the Packer build...
 # Each build has a string representation of the day, month, year to make each
 # filename unique, called epoch (your *.box name will be different)
-vagrant box add ../build/ubuntu-24043-server-20260104230904.box --name vanilla-ubuntu-server
+vagrant box add ../build/ubuntu-24045-server-2026.box --name noble64-vanilla-server
 cd ../build
 # Good idea to name the directory the same as your Vagrant Box -- so you
 # don't lose track of it!
-mkdir vanilla-ubuntu-server
+mkdir noble64-vanilla-server
+cd noble64-vanilla-server
 # This command will create a Vagrantfile that is associated with the 
-# Vagrant Box vanilla-ubuntu-server
-vagrant init vanilla-ubuntu-server
+vagrant init noble64-vanilla-server
 # this command will show the *.box files that Vagrant knows about
 vagrant box list
 vagrant up
