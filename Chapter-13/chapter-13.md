@@ -32,7 +32,7 @@ Beginning 2010, as students at the University of Washington, Mitchell Hashimoto 
 
 The hardest part of developing applications is not the application code, but getting the environment setup and deployed. Everything was still a manual process. The company set out to solve this problem by developing Opensource software that would automate the creation of virtual machines. You can learn more about HashiCorp at this [HashiConf 2017 keynote presentation](https://www.youtube.com/watch?v=b6nn7vLdjo8&list=PL81sUbsFNc5Y-jbEC1y5BWenDoYscVv4t&t=0s&index=2 "Keynote presentation from Mitchell Hashimoto") from Mitchell Hashimoto.
 
-### Creating the Virtual Machine Image with Packer
+### Creating Virtual Machine Images with Packer
 
 > *Packer is a tool for creating identical machine images for multiple platforms from a single source configuration.[^155]*
 
