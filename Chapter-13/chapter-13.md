@@ -26,7 +26,7 @@ In the previous chapters we looked at deploying a WordPress blog server. We are 
 
 ### The Problem Packer Solves
 
-> *Packer is a tool for creating identical machine images for multiple platforms from a single source configuration.*
+> *Packer is a tool for creating identical machine images for multiple platforms from a single source configuration.[^155]*
 
 A `Machine Image` is an artifact, a result, of a the Packer process. We can reuse that artifact to make identical virtual machines on many different platforms. We will use the same outline of code to produce virtual machine images for:
 
@@ -1326,6 +1326,6 @@ Using the Vagrant Box you built in step two, with in that box -- follow the inst
 
 [^154]: [https://www.vagrantup.com/docs/why-vagrant/](https://www.vagrantup.com/docs/why-vagrant/ "Why try Vagrant?")
 
-[^155]: [https://www.packer.io/intro/index.html](https://www.packer.io/intro/index.html "Pacjer.io")
+[^155]: [https://www.packer.io/intro/index.html](https://www.packer.io/intro/index.html "Packer.io")
 
 [^156]: [https://www.packer.io/intro/why.html](https://www.packer.io/intro/why.html "Why Use Packer?")
