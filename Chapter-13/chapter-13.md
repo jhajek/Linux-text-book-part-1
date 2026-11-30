@@ -26,11 +26,11 @@ In the previous chapters we looked at deploying a WordPress blog server. We are 
 
 ### History of Hashicorp
 
-![*Mitchell Hashimoto*](images/Chapter-13/people/mh.png "mitchell hashimoto")
+![*Mitchell Hashimoto[^153]*](images/Chapter-13/people/HashiCorp_Founders.png "Image Hashicorp Founders")
 
-Beginning 2010, as students at the University of Washington, Mitchell Hashimoto and Armon Dadgar had a challenge. They wanted to develop web applications and they wanted to develop them in "production-like" environments. They didn't have access to server class hardware, but they had access to the type of computing via laptops and desktops. They also, at the time, had access to VirtualBox. They realized that a good majority of developers where using VirtualBox to run, build, and test systems on their local machines and laptops[^153]. 
+Beginning 2010, as students at the University of Washington, Mitchell Hashimoto and Armon Dadgar had a challenge. They wanted to develop web applications and they wanted to develop them in "production-like" environments. They didn't have access to server class hardware, but they did had access to computing via laptops and desktops. They also, at the time, had access to VirtualBox. They realized that a good majority of developers/classmates where using VirtualBox to run, build, and test systems on their local machines and laptops. They started a few software projects, [Vagrant](https://developer.hashicorp.com/vagrant "webpage for Hashicorp Vagrant") and [Packer](https://developer.hashicorp.com/packer "webpage for Hashicorp Packer"), and then formed a company in 2012 named: [Hashicorp](https://en.wikipedia.org/wiki/HashiCorp "wikipedia page for Hashicorp"). 
 
-The hardest part of developing applications is not the application code, but getting the environment setup and deployed.  it was still a manual process. He and his company set out to solve this problem by developing Opensource software that would automate the creation of virtual machines. You can learn more about HashiCorp at this [HashiConf 2017 keynote presentation](https://www.youtube.com/watch?v=b6nn7vLdjo8&list=PL81sUbsFNc5Y-jbEC1y5BWenDoYscVv4t&t=0s&index=2 "Keynote presentation from Mitchell Hashimoto") from Mitchell Hashimoto.
+The hardest part of developing applications is not the application code, but getting the environment setup and deployed. Everything was still a manual process. The company set out to solve this problem by developing Opensource software that would automate the creation of virtual machines. You can learn more about HashiCorp at this [HashiConf 2017 keynote presentation](https://www.youtube.com/watch?v=b6nn7vLdjo8&list=PL81sUbsFNc5Y-jbEC1y5BWenDoYscVv4t&t=0s&index=2 "Keynote presentation from Mitchell Hashimoto") from Mitchell Hashimoto.
 
 ### Creating the Virtual Machine Image with Packer
 
@@ -1330,7 +1330,7 @@ Using the Vagrant Box you built in step two, with in that box -- follow the inst
 
 #### Footnotes
 
-[^153]: [http://d13pix9kaak6wt.cloudfront.net/background/users/m/i/t/mitchellh_1370739801_5.jpg](http://d13pix9kaak6wt.cloudfront.net/background/users/m/i/t/mitchellh_1370739801_5.jpg "Mitchell Hashimoto")
+[^153]: By Kyle Jones - HashiCorp, <a href="https://creativecommons.org/licenses/by-sa/4.0" title="Creative Commons Attribution-Share Alike 4.0">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/Special:Redirect/page/137543925">Link</a>
 
 [^154]: [https://www.vagrantup.com/docs/why-vagrant/](https://www.vagrantup.com/docs/why-vagrant/ "Why try Vagrant?")
 
