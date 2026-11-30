@@ -528,6 +528,8 @@ vagrant box add ./ubuntu-vanilla-server-2026.box --name noble64-vanilla-server
 vagrant box add ./ubuntu-vault-server-2026.box --name noble64-vault-server
 ```
 
+#### Vagrant Box List Check
+
 To check if the commands were successful, issue the `vagrant box list` command. You should see two entries:
 
 ```bash
