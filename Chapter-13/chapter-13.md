@@ -459,6 +459,12 @@ When running `packer build .` command Packer will cache the the install media--t
 
 If any part of the Packer build step fails or generates and error, Packer will roll back and delete any artifacts it has created. It won't leave you with broken items. In this case I recommend just re-run the packer build command.
 
+### Packer Build Exercise
+
+In this exercise you will `clone` or `pull` via Git to make sure you have the textbook latest sample code, on your host operating system.
+
+`files` > `Chapter-13` > `packer-build-templates` > `build` (assuming you have completed the previous portions of this chapter.)
+
 ## Managing Virtual Machine Images with Vagrant
 
 > *"Vagrant is a tool for building and distributing development environments."*
@@ -479,20 +485,24 @@ Think of Vagrant as an abstraction layer between you and VirtualBox, Hyper-V, Pa
 
 How can you manage multiple virtual machine platforms with a single abstraction? Vagrant handles its abstraction by using a file concept called a **box** or `*.box`. The box file is nothing more than a compressed archive containing two things:
 
-* A virtual hard drive 
-* A configuration file that tells the Vagrant provider which virtualization software to launch this with. 
+1) A virtual hard drive 
+2) A configuration file that tells the Vagrant provider which virtualization software to launch this with. 
 
 In the Packer section we built multiple `.box` files and plan to manage them with Vagrant. A `*.box` file that was made for the VirtualBox provider would contain a `*.vmdk` (hard drive) and an `*.ovf` file (meta-data and Virtual Machine settings file). 
 
 #### Vagrantfile
 
-We would need to provide each Vagrant `*.box` file with a config file called: **Vagrantfile**. This is a single cross platform settings file that on virtual machine boot is processed and will modify settings for the virtual machine at run time. There is a sample Vagrantfile later in this chapter. These two components are needed to run and manage Vagrant boxes.
+The third component we need to provide each Vagrant `*.box` file is a config file called: **Vagrantfile**. This is a single cross-platform settings file that on virtual machine boot is processed and will modify settings for the virtual machine at run time. There is a sample Vagrantfile later in this chapter. These two components are needed to run and manage Vagrant boxes.
 
 #### Intel vs Apple Silicon - Different CPU Families
 
 Remember that x86, x64, and amd64 Intel and AMD CPU families. They are not compatible with the arm, arm64, and aarch64 CPU family. Vagrant configuration files are cross platform, but not the virtual machines -- those cannot crossover to a different CPU architectures once they are built. 
 
 ### Vagrant Box Initialization - vagrant init
+
+The Vagrant `.box` file by itself is not vry useful. Think of it as a container, unless we extract the contents, we cannot make use of the virtual machine that is inside. The first step is to register or initialize our `.box` file with the virtualization provider.
+
+On the commandline change directory (`cd`) to the location of your `.box` files that Packer has successfully built. Following the samples provided in this textbook, you will see the `.box` files we need in the sample code directory: `files` > `Chapter-13` > `packer-build-templates` > `build` (assuming you have completed the previous portions of this chapter.)
 
 We need a `.box` file and we need a `Vagrantfile` to run our virtual machines. You have one `Vagrantfile` per-Vagrant box. The `vagrant init` command is how we create a Vagrantfile. What is a `Vagrantfile`? It is a simple configuration file for a standard set of values that can be reconfigured for virtual machines. By using the `Vagrantfile` abstraction layer you can reuse your configuration across different platforms. Here is a sample Vagrantfile, which is available in the book source code [files > Chapter-13 > vagrant-init-files](https://github.com/jhajek/Linux-text-book-part-1/tree/master/files/Chapter-13/vagrant-init-files "Vagrantfile"):
 
