@@ -24,8 +24,6 @@ One of the main things that computers are good at is executing repetitive tasks.
 
 In the previous chapters we looked at deploying a WordPress blogging server. We are now going to recreate this project by taking all of the manual work we did and we will create the entire server OS and application at a single time. To do this we will need to introduce two pieces of software: [Hashicorp Packer](https://developer.hashicorp.com/packer "webpage for Hashicorp Packer") for `OS artifact creation` and [Hashicorp Vault](https://developer.hashicorp.com/vault "webpage for Hashicorp Vault") for `secrets management`. These are the two main issues that automation brings about. Automation allows us to create large applications and automate the installation of Operating systems. It also introduces a concept pf `Secrets Management` -- this being all your Tokens, Passwords, and Authentication Keys.
 
-## Packer
-
 ### The Problem Packer Solves
 
 > *Packer is a tool for creating identical machine images for multiple platforms from a single source configuration.*
