@@ -509,9 +509,17 @@ Remember that x86, x64, and amd64 Intel and AMD CPU families. They are not compa
 
 ### Vagrant Box Initialization - vagrant init
 
-The Vagrant `.box` file by itself is not vry useful. Think of it as a container, unless we extract the contents, we cannot make use of the virtual machine that is inside. The first step is to register or initialize our `.box` file with the virtualization provider.
+The Vagrant `.box` file by itself is not very useful. Think of it as a container, unless we extract the contents, we cannot make use of the virtual machine that is inside. The first step is to register or initialize our `.box` file with the virtualization provider.
 
 On the commandline change directory (`cd`) to the location of your `.box` files that Packer has successfully built. Following the samples provided in this textbook, you will see the `.box` files we need in the sample code directory: `files` > `Chapter-13` > `packer-build-templates` > `build` (assuming you have completed the **Packer Build Exercise** portions of this chapter.)
+
+This is only a convention that I recommend--you will want to create two directories inside of the `build` directory where your `.box` artifacts are. The directory names are platform independent. I strongly recommend naming the directories based on the purpose of the virtual machine.
+
+```bash
+mkdir noble64-vanilla-server
+mkdir noble64-vault-server
+```
+
 
 We need a `.box` file and we need a `Vagrantfile` to run our virtual machines. You have one `Vagrantfile` per-Vagrant box. The `vagrant init` command is how we create a Vagrantfile. What is a `Vagrantfile`? It is a simple configuration file for a standard set of values that can be reconfigured for virtual machines. By using the `Vagrantfile` abstraction layer you can reuse your configuration across different platforms. Here is a sample Vagrantfile, which is available in the book source code [files > Chapter-13 > vagrant-init-files](https://github.com/jhajek/Linux-text-book-part-1/tree/master/files/Chapter-13/vagrant-init-files "Vagrantfile"):
 
