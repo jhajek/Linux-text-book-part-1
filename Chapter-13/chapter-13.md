@@ -501,7 +501,7 @@ In the Packer section we built multiple `.box` files and plan to manage them wit
 
 #### Vagrantfile
 
-The third component we need to provide each Vagrant `*.box` file is a config file called: **Vagrantfile**. This file is created by the `vagrant init` command that will be detailed in the next section. This is a single cross-platform settings file that on virtual machine boot is processed and will modify settings for the virtual machine at run time. There is a sample Vagrantfile later in this chapter. These two components are needed to run and manage Vagrant boxes.
+The third component we need to provide each Vagrant `*.box` file with is a config file called: **Vagrantfile**. This file is created by the `vagrant init` command that will be detailed in the next section. This is a single cross-platform settings file that on virtual machine boot is processed and will modify settings for the virtual machine at run time. There is a sample Vagrantfile later in this chapter. These two components are needed to run and manage Vagrant boxes.
 
 #### Intel vs Apple Silicon - Different CPU Families
 
@@ -513,17 +513,19 @@ The Vagrant `.box` file by itself is not very useful. Think of it as a container
 
 On the commandline change directory (`cd`) to the location of your `.box` files that Packer has successfully built. Following the samples provided in this textbook, you will see the `.box` files we need in the sample code directory: `files` > `Chapter-13` > `packer-build-templates` > `build` (assuming you have completed the **Packer Build Exercise** portions of this chapter.)
 
-This is only a convention that I recommend--you will want to create two directories inside of the `build` directory where your `.box` artifacts are. The directory names are platform independent. I strongly recommend naming the directories based on the purpose of the virtual machine.
+Each virtual machine you plan to manage should have its own directory. This is only a convention that I recommend--you will want to create two directories inside of the `build` directory where your `.box` artifacts are. The directory names are platform independent. I strongly recommend naming the directories based on the purpose of the virtual machine.
 
 ```bash
+# Execute this on Widows, Mac, or Linux Host OS
 mkdir noble64-vanilla-server
 mkdir noble64-vault-server
 ```
 
-Now we can execute the command to **add** each `.box`.
+Now we can execute the command to **add** each `.box`. This is necessary for Vagrant to be able to manage these virtual machines.
 
 ```bash
 vagrant box add ./ubuntu-vanilla-server-2026.box --name noble64-vanilla-server
+vagrant box add ./ubuntu-vault-server-2026.box --name noble64-vault-server
 ```
 
 ### Vagrant Box Initialization - vagrant init
