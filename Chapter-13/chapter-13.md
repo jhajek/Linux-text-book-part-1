@@ -5,8 +5,7 @@
 ## Objectives
 
 * Explain the problem that automation tooling for Linux provides
-* Identity Current orchestration and automation tools
-* Explain the role of Hashicorp in the realm of automation tools
+* Identify Current orchestration and automation tools
 * Describe the process to automate the installation of Linux Operating Systems 
 * Explain the concept of secrets management in automation
 * Identify a solution for deploying complete applications using automation tooling on Linux
@@ -15,15 +14,20 @@
 
 At the conclusion of this chapter you will have a basic understanding of how to use infrastructure automation and orchestration tools. You will be familiar and able to explain the concept of immutable infrastructure and will be able to use Linux commands for enabling cloud native development technologies.
 
-## Automation and HashiCorp
+## The Birth of Automation
 
-One of the main things that computers are good at is executing repetitive tasks. One of the things humans seem to dislike is repeating the same task. Let's give a practical example; there is a divide between the developers (devs) and the operations (ops) people when it comes to software and infrastructure (dev + ops = devops). Developers need hardware to test their code on and then more hardware to run their code in production. Operations people have to maintain those systems and the code and the lifecycle of the application. Developers started to think, could we deploy our infrastructure in the same way we deploy code? Could we automate our way out of this problem?
+So far we have dealt with single virtual machine desktop operating systems. We have manually installed packages and software as well. We want to look to the next phase and is automating our installation. We have made use of shell scripts to automate some of the installation. Now we are going to go further and take the idea of shell scripts but apply it to the entire operating system installation (OS and application).
+
+One of the main things that computers are good at is executing repetitive tasks. One of the things humans seem to dislike is repeating the same task. As a developer you will need hardware to test your code and then more hardware to run your code in production. As an Operations person, you have to maintain those systems and the code, while managing the lifecycle of the application.
 
 ### Mitchel Hashimoto
 
 ![*Mitchell Hashimoto*](images/Chapter-13/people/mh.png "mitchell hashimoto")
 
-In 2010, Mitchell realized that a good majority of developers where using VirtualBox to run and build test systems on their local machines and laptops[^153]. He found that he could be productive creating copies of the production servers where his code would reside as a local VM on his system. VirtualBox just provided an interface to virtualize an operating system, and had no provisions for quickly deploying or automating an OS deployment--it was still a manual process. He and his company set out to solve this problem by developing opensource software that would automate the creation of virtual machines. You can learn more about HashiCorp at this [HashiConf 2017 keynote presentation](https://www.youtube.com/watch?v=b6nn7vLdjo8&list=PL81sUbsFNc5Y-jbEC1y5BWenDoYscVv4t&t=0s&index=2 "Keynote presentation from Mitchell Hashimoto") from Mitchell Hashimoto.
+In 2010, Mitchell realized that a good majority of developers where using VirtualBox to run and build test systems on their local machines and laptops[^153]. He found that he could be productive creating copies of the servers where his code would reside as a local VM on his system. VirtualBox (and now Parallels) just provided an interface to virtualize an operating system, and had no provisions for quickly deploying or automating an OS deployment--it was still a manual process. He and his company set out to solve this problem by developing Opensource software that would automate the creation of virtual machines. You can learn more about HashiCorp at this [HashiConf 2017 keynote presentation](https://www.youtube.com/watch?v=b6nn7vLdjo8&list=PL81sUbsFNc5Y-jbEC1y5BWenDoYscVv4t&t=0s&index=2 "Keynote presentation from Mitchell Hashimoto") from Mitchell Hashimoto.
+
+
+
 
 ## The Problem Vagrant Solves
 
