@@ -55,8 +55,8 @@ build {
   provisioner "shell" {
     execute_command  = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
     script           = "../scripts/wordpress/post_install_wordpress_install_and_configure.sh"
-    environment_vars = ["WP_DATABASE-USER=${local.WP_DATABASE_USER}",
-                        "WP_DATABASE-PASSWORD=${local.WP_DATABASE_PASSWORD}",
+    environment_vars = ["WP_DATABASE_USER=${local.WP_DATABASE_USER}",
+                        "WP_DATABASE_PASSWORD=${local.WP_DATABASE_PASSWORD}",
                         "WP_URL=${local.WP_URL}",
                         "WP_DATABASE=${local.WP_DATABASE}"
                         ]

@@ -763,7 +763,7 @@ cd ../build
 # don't lose track of it!
 mkdir noble64-vanilla-server
 cd noble64-vanilla-server
-# This command will create a Vagrantfile that is associated with the your virtual machine
+# This command will create a Vagrantfile that is associated with your virtual machine
 vagrant init noble64-vanilla-server
 # this command will show the *.box files that Vagrant knows about
 vagrant box list
@@ -776,7 +776,7 @@ exit
 vagrant halt
 ```
 
-## Secrets Management
+## Introduction to Secrets Management
 
 One of the hardest parts of building software applications is managing **secrets**. Secrets can be anything from a username and a password, a token, or even keys from cloud services. The important part is that they are important. If you loose these secrets it could mean the end to a company. You also have to worry about invalidating them. If a person leaves, or rotates job, you don't want credentials to walk out the door with you. Also managing these secrets not just for security but for automation is also a critical part of the infrastructure.
 
@@ -839,11 +839,12 @@ source "virtualbox-iso" "vault-client" {
 
 build {
   sources = ["source.virtualbox-iso.vault-client"]
-  // This will pass the secrets from Vault into your shell scripts as environment variables
+  // This will pass the secrets from Vault into your shell scripts as 
+  // environment variables
   // You can access them in the provisioning shell scripts
   provisioner "shell" {
     execute_command = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
-    script          = "../scripts/wordpress/post_install_wordpress_install_and_configure.sh"
+    script          = "../scripts/wordpress/post_install_wp_install_and_configure.sh"
     environment_vars = ["WP_DATABASE-USER=${local.WP_DATABASE_USER}",
                         "WP_DATABASE-PASSWORD=${local.WP_DATABASE_PASSWORD}",
                         "WP_URL=${local.WP_URL}",
@@ -865,7 +866,7 @@ build {
 
 ### Building the Vault
 
-To start we need to build the Vault before we can put secrets in. In this case we will use the provided Packer build template provided to you to in the sample files of Chapter 13. There are two ways to do this.  
+To start we need to install Vault before we can put secrets in. In this case we will use the provided Packer build template provided to you to in the sample files of Chapter 13. There are two ways to do this.  
 
 ### Using the Vault Server Templates
 
@@ -876,7 +877,7 @@ There are two Packer build templates provided to you that will build an Ubuntu 2
 
 ### Manual Vault install
 
-You can use the `ubuntu_24043_vanilla-server` or `ubuntu_24043_apple_silicon_mac-vanilla-server` template and then upon succesful `packer build .` and `vagrant up` you can install Vault your self using a Package Manager.
+You can use the `ubuntu_24045_vanilla-server` or `ubuntu_24045_apple_silicon_mac-vanilla-server` template and then upon successful `packer build .` and `vagrant up` you can install Vault your self using a Package Manager.
 
 Once the vault-server has been built and initialized in Vagrant, we need to Vagrant SSH into our system and [install Vault for Linux Debian/Ubuntu](https://developer.hashicorp.com/vault/install "webpage install Vault for Ubuntu"). Check to make sure the Vault service has started properly and is enabled.
 
@@ -928,7 +929,7 @@ Now that we are logged in, the next step is to initialize a secret storage engin
 
 #### Vault Policies
 
-The next step is to create a policy that grants permissions for our secrets. We can have many paths defined. In this case we will grant a very libral permission swath to our secret data. Lets create a file named: `ssh-secrets.hcl` in our home directory.
+The next step is to create a policy that grants permissions for our secrets. We can have many paths defined. In this case we will grant a very liberal permission swath to our secret data. Lets create a file named: `wordpress-secrets-permission-policy.hcl` in our home directory.
 
 ```json
 # Dev servers have version 2 of KV secrets engine mounted by default, so will
@@ -941,14 +942,14 @@ path "secret/data/*" {
 
 Now we must upload our policy file from our local system into the Vault and give it a name for reference inside of the Vault.
 
-`vault policy write ssh-secret-policy ./ssh-secrets.hcl`
+`vault policy write wordpress-policy ./wordpress-secrets-permission-policy.hcl`
 
 Next we need to create user access tokens and expiration time for the secrets. This is a fine grained way to give access in short amounts of time. 
 
 ```bash
 # This will create Access tokens that will be valid for only 
-# 15 days or 21600 hours
-vault token create -ttl=21600m -policy=ssh-secret-policy
+# 15 days or 21600 minutes
+vault token create -ttl=21600m -policy=wordpress-secrets-permission-policy.hcl
 ```
 
 This will generate a set of Key/Values. You will want to pay attention to the `token` value. It will look like the Initial Root Token, but will be a longer string similar to: `hvs.CAESIKEylPWlNpOTN.............................ZTRnMxY2`.  Copy this down as well. We will need this value to be configured on our host systems so that we can now remotely access our Vault over our local network.
@@ -957,15 +958,15 @@ This will generate a set of Key/Values. You will want to pay attention to the `t
 
 ```bash
 # Commands to store the secrets
-vault kv put -mount=secret team00-db DBPASS=letmein DBUSER=controller DATABASENAME=foo
-vault kv put -mount=secret team00-ssh SSHPASS=vagrant
+vault kv put -mount=secret wordpress WP_DATABASE_PASSWORD=letmein WP_DATABASE_USER=controller WP_DATABAS=foo WP_URL=localhost
+vault kv put -mount=secret server-ssh SSH_PASS=vagrant SSH_USER=vagrant
 ```
 
-Now we can finally add our secrets. The command has a strict format. The `vault kv` tells us that this is a Key Value pair. The next part tells us that we want to mount the path `secret/` that we defined earlier in the `vault secrets enable` -path command. The next part, in this example is for a database called `team00-db` that name is the container for all the secrets you want to store or access. The following pieces are series of KV pairs of secrets. We will be accessing these secrets in another Vagrant Box we will be building.
+Now we can finally add our secrets. The command has a strict format. The `vault kv` tells us that this is a Key Value pair. The next part tells us that we want to mount the path `secret/` that we defined earlier in the `vault secrets enable -path` command. The next part, in this example is for a database called `team00-db` that name is the container for all the secrets you want to store or access. The following pieces are series of KV pairs of secrets. We will be accessing these secrets in another Vagrant Box we will be building.
 
 ### Setting Vault Environment Variables on Your Host Windows System
 
-From your terminal you will need to execute the command `notepad $profile` to open your user profile and we will need to add some variables. This is the Windows equivilent of adding variables to the linux `.bashrc` file. If the `$profile` doesn't already exist you can create it with this command: `new-item -type file -path $profile`. These three values will need to added and will be determined as part of the Vault setup. You can source the changes by typing `. $profile` or you can close and reopen all of your terminal windows.
+From your terminal you will need to execute the command `notepad $profile` to open your user profile and we will need to add some variables. This is the Windows equivalent of adding variables to the linux `.bashrc` file. If the `$profile` doesn't already exist you can create it with this command: `new-item -type file -path $profile`. These three values will need to added and will be determined as part of the Vault setup. You can source the changes by typing `. $profile` or you can close and reopen all of your terminal windows.
 
 ```powershell
 # The 192.168.56.99 is the value we set on line 35 of the 
@@ -1006,22 +1007,32 @@ Now we should be ready to go and use the secrets we added to Vault. There is an 
 To fully test and see the results, let us go ahead and execute the `packer build .` command.  You will notice that we can access the secrets set in the Vault from the `variables.pkr.hcl` file by providing the PATH that was defined and then giving the KEY value.
 
 ```json
-// Syntax
-// https://developer.hashicorp.com/packer/docs/templates/hcl_templates/functions/contextual/vault
+# These values retrieve the secrets from the Vault at build time
+# No value are hard coded
 locals {
-  user-ssh-password = vault("/secret/data/team00-ssh","SSHPASS")
+  SSH_PASSWORD = vault("/secret/data/server-ssh","SSH_PASSWORD")
 }
 
-// Syntax
-// https://developer.hashicorp.com/packer/docs/templates/hcl_templates/functions/contextual/vault
 locals {
-  db_user = vault("/secret/data/team00-db", "DBUSER")
+  SSH_USER = vault("/secret/data/server-ssh","SSH_USER")
+}
+
+locals {
+  WP_DATABASE_USER = vault("/secret/data/wordpress", "WP_DATABASE_USER")
+}
+
+locals {
+  WP_DATABASE_PASSWORD = vault("/secret/data/wordpress", "WP_DATABASE_PASSWORD")
+}
+
+locals {
+  WP_URL = vault("/secret/data/wordpress", "WP_URL")
 }
 ```
 
 We can then define these values our main build template as a way to pass secrets securely into our Packer Virtual Machine building process.
 
-`ssh_password            = "${local.user-ssh-password}"`
+`ssh_password            = "${local.SSH_PASSWORD}"`
 
 ### IT Orchestration
 
