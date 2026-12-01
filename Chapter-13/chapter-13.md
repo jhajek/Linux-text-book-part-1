@@ -1168,90 +1168,38 @@ See the presentation at: [Vagrant in Five Minutes](https://www.youtube.com/watch
 * ~1:18 Where does Vagrant sit?
 * ~1:45 What is a Vagrant provider?
 * ~2:23 What is the vagrant template file called?
-* ~2:30 What are the three advatages to using a text-based Vagrantfile?
+* ~2:30 What are the three advantages to using a text-based Vagrantfile?
 * ~4:35 List the core concepts summarized at the end of the video (just the major items)
 
-### Lab - Chapter 13
+## Lab - Chapter 13
 
-#### Part One Prerequisites
+### Outcomes
 
-Assuming that the command `vagrant --version` gives us output, lets begin by installing our first Vagrant Box.  Open your terminal application and let us `cd` to the Documents directory
+At the conclusion of this lab you will have demonstrated all of the Linux components we have covered and how to integrate them into a single automated deployment of a WordPress Blog server. You will have been introduced to the concept of Secrets Management and of automation.
 
-```cd Documents```
+### Prerequisites
 
-#### Windows and Intel Based Macs
+* On your host OS make sure to have the latest textbook sample code
+* On your host OS make sure that Vagrant and Packer are both installed and at the latest version
 
-Here we are going to create a directory to manage our artifact.  It is a good idea to create a directory per virtual machine that we will administer via Vagrant.  You can create a class directory and then sub-directories and or you can place this on a different disk. This I will leave up to you as it is your filesystem and your data--you are the one in charge.
+In this lab you will use the templates provided in the sample code from the textbook under `files` > `Chapter-13` > `packer-build-templates`, select your appropriate CPU architecture. With the provided templates you will accomplish two parts using the examples from this chapter as your guide.
 
-* `mkdir itmo-556` 
-* `cd itmo-556`
-
-We will now use Vagrant to retrieve and Ubuntu 22.04 known as Jammy and a AlmaLinux 9 Virtual Machine:
-
-1. `mkdir jammy64`
-1. `cd jammy64`
-1. `vagrant init ubuntu/jammy64` 
-  
-1. `mkdir almalinux9`
-1. `cd almalinux9` 
-1. `vagrant init almalinux/9` 
-
-#### M-series Macs Only
-
-For those using M-series Macs and Parallels you will need to replace the names of the Boxes in the demos with these two that have been prepared for M-series macs and parallels
-
-* `bento/ubuntu-22.04`
-* `almalinux/9`
-
-1. `mkdir jammy64-arm`
-1. `cd jammy64-arm`
-1. `bento/ubuntu-22.04` 
-  
-1. `mkdir almalinux9`
-1. `cd almalinux9-arm` 
-1. `vagrant init almalinux/9`
-
-#### Editing Your Vagrantfile
-
-Once these commands are executed -- both under the `jammy64` and `almalinux` directory, you will see a `Vagrantfile` that has been created. Let us take a look at this file.  You can do so via using the commands on MacOS or Windows from the Terminal:
-
-* `code Vagrantfile`
-* `vim Vagrantfile`
-
-Line 15 you will see the setting that tells Vagrant which **box** this Vagrantfile manages: `config.vm.box = "ubuntu/jammy64"`.  This value came from the `vagrant init` command typed above. Line 35, which is commented out, will let us configure a **host-only** network between out host system and any guest (virtual) OSes we install. Line 59, 64, and 65 is a loop that allows us to increase the default memory from 1Gb to 2 Gb or 4 Gb.
-
-#### Start a Vagrant Box
-
-From our jammy64 directory, let us start our first Vagrant Box.  From the Terminal type: ```vagrant up```.  What you will see is the Box file with the VirtualBox (or Parallels) vm being extracted and registered with your virtualization software.  Next the system will begin to boot.  The first install will take a bit longer as some additional drivers are being installed.  This only happens on first boot.  
-
-Once this step is successful, we need to establish a connection to the virtual machine via SSH (secure shell). We do this by the command: ```vagrant ssh```, and we are faced with an Ubuntu Server command prompt. What was the password?  What was the IP address?  You don't know and don't need to know as Vagrant has abstracted all of this away and allowed you to get to the focus of all of this -- installing and running software. Open a new Terminal window and repeat the steps above for the AlmaLinux box.
-
-### Part One - Vagrant Commands
-
-* Using the `vagrant init ubuntu/jammy64` command, initialize a Vagrant Box (only has to be done once on a system)
-  * Or comparable Vagrant Box on an M-series Mac
-* Using the `vagrant up` command, start the virtual machine
-* Using the `vagrant ssh` command, connect to the virtual machine via SSH
-* Using the `sudo apt-get update` and `sudo apt-get install nginx` command, install the Nginx webserver (pronounced Engine X)
-  * Exit the ssh session.
-  * Edit the corresponding `Vagrantfile` to enable line 35 a private network interface at 192.168.56.100
-  * Edit the corresponding `Vagrantfile` to uncomment line 59, 64, and 65 changing line 64 to 2048 or 4096
-* Using the command `vagrant reload --provision` restart the virtual machine
-* After the reload command has succeeded, without using the `vagrant ssh` command, open a web-browser on your Host OS to `http://192.168.56.100` to see the **Welcome to Nginx!** message being served from Nginx in your Vagrant Box
-* Using the `vagrant halt` to power off the virtual machine, then issue the `vagrant destroy` command to reset the Vagrant Box to its initial state (pre-webserver install)
-* Issue the `vagrant up` and `vagrant ssh` command and use the command in the Vagrant Box: `sudo systemctl status nginx` to show that the webserver is not installed.
-  * Exit the SSH session
-* Issue the command: `vagrant box list` to show that you have successfully gone through the tutorial
-
-### Part Two - Packer Commands
-
-Using the sample code from the text book in: files > Chapter-13 > packer-build-templates, init, validate and build the `ubuntu_24043_vanilla-server` if you are on Windows or an Intel Mac or the `ubuntu_24043_apple_silicon_mac-vanilla-server` if you are using Apple Silicon.
-
-One the `.box` file has been successfully built, use the Vagrant commands from this chapter to `add` the box file and to `init` a Vagrantfile. Bring the Vagrant box up and then exit your ssh session and halt the Vagrant box.
-
-### Part Three - Vault Commands
-
-Using the Vagrant Box you built in step two, with in that box -- follow the instructions to install and configure a Vault Server from this chapter with passwords for your SSH and database username and password. In addition create another virtual machine -- this time in the provisioner block shell script run your mysql install script from chapter 12 to install and configure Wordpress (all 11 steps) to create a secure WordPress installation.
+* Using Packer create a Vanilla Ubuntu Server Vagrant .box file
+  * Use Vagrant and the appropriate commands to add and initialize the box
+  * Use Vagrant and the appropriate commands to bring the server up and ssh into the vagrant box
+* Using Packer create the Vault Server .box file
+  * Modify the Vagrantfile to add a second host-only network before bringing the virtual machine up
+  * Use Vagrant and the appropriate commands to add and initialize the box
+  * Use Vagrant and the appropriate commands to bring the server up and ssh into the vagrant box
+  * Follow the instructions to enable, start, and configure Vault and create the secrets demonstrated in the chapter
+* Using Packer create the vanilla client with vault integration, (this will be your WordPress server)
+  * Modify your Host OS as detailed section: 13.6.6, 13.6.7, or 13.6.8
+  * Modify the provided provisioning shell scripts where indicated to add Chapter 11 and 12 WordPress installation and configuration steps
+  * Modify the Vagrantfile to add a second host-only network before bringing the virtual machine up
+  * Use Vagrant and the appropriate commands to add and initialize the box
+  * Use Vagrant and the appropriate commands to bring the server up but do not ssh into the box
+  * From your Host OS open a web browser and finish the final initialization for WordPress
+    * Make a single blog post using the image from Chapter 11
 
 #### Footnotes
 
