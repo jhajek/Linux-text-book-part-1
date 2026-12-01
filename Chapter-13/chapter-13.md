@@ -749,7 +749,7 @@ How then do we build our own artifacts with Packer to manage them? Here is an en
 
 # clone the source code from the book to get the sample files
 # git clone https://github.com/jhajek/Linux-text-book-part-1.git
-cd Linux-text-book-part-1/files/Chapter-13/packer-build-templates/ubuntu_24045_vanilla-server
+cd files/Chapter-13/packer-build-templates/ubuntu_24045_vanilla-server
 packer init .
 packer validate .
 packer build .
@@ -763,7 +763,7 @@ cd ../build
 # don't lose track of it!
 mkdir noble64-vanilla-server
 cd noble64-vanilla-server
-# This command will create a Vagrantfile that is associated with the 
+# This command will create a Vagrantfile that is associated with the your virtual machine
 vagrant init noble64-vanilla-server
 # this command will show the *.box files that Vagrant knows about
 vagrant box list
@@ -843,7 +843,7 @@ build {
   provisioner "shell" {
     execute_command = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
     script          = "../scripts/post_install_ubuntu_2404_vagrant.sh"
-    environment_vars = ["DBUSER=${local.db_user}"]
+    environment_vars = ["WPDBUSER=${local.db_user}"]
   }
 
   provisioner "shell" {
@@ -866,8 +866,8 @@ To start we need to build the Vault before we can put secrets in. In this case w
 
 There are two Packer build templates provided to you that will build an Ubuntu 24.04 server and install `Vault` for you during its provisioner phase. It is recommended to use these templates to begin to gain experience provisioning software installs.
 
-* `ubuntu_24043_vault-server`
-* `ubuntu_24043_apple_silicon_mac_vault-server`
+* `ubuntu_24045_vault-server`
+* `ubuntu_24045_apple_silicon_mac_vault-server`
 
 ### Manual Vault install
 
@@ -883,7 +883,7 @@ Before we start the Vagrant box, we need to edit line 35 of the `Vagrantfile` to
 
 #### Configuring the Vault-Server
 
-We will need to add two lines to the `.bashrc` file in order to define the Vault listening port internally. Vault only accepts requests via HTTP -- to access the contents of the vault the commands we execute will take place over HTTP locally. Make sure to source the changes to the `~/.bashrc` file after the changes are made so that your terminal can access these values. Use the command: `. ~/.bashrc`.
+We will need to add two lines to your user's `~/.bashrc` file in order to define the Vault listening port internally. Vault only accepts requests via HTTP -- to access the contents of the vault the commands we execute will take place over HTTP locally. Make sure to source the changes to the `~/.bashrc` file after the changes are made so that your terminal can access these values. Use the command: `. ~/.bashrc`.
 
 ```bash
 # Tells Vault to listen for connections on Local Host
