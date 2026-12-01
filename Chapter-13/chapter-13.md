@@ -736,7 +736,7 @@ This command specifically enables the automatic installation of the VirtualBox A
 ### Vagrant Quick Command Summary
 
 1. `cd` to the `noble64-vault-server` directory
-1. Issue the `vagrant up` commmand
+1. Issue the `vagrant up` command
 1. Issues the `vagrant ssh` command to connect remotely to the server
 1. Over SSH issue the `exit` command to exit the SSH session
 1. Issue the `vagrant halt` command to poweroff the virtual machine
@@ -970,7 +970,7 @@ From your terminal you will need to execute the command `notepad $profile` to op
 
 ```powershell
 # The 192.168.56.99 is the value we set on line 35 of the 
-# Vault-Server Vagrantfile
+# Vault-Server Vagrantfile(Your IP will be different)
 $Env:VAULT_ADDR = 'https://192.168.56.99:8200'
 $Env:VAULT_SKIP_VERIFY = "true"
 $Env:VAULT_TOKEN="hvs.CAESIKEylPWlNpOTN.............................ZTRnMxY2"
