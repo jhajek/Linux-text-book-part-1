@@ -18,22 +18,33 @@ variable "iso_checksum" {
   default = "file:http://mirrors.edge.kernel.org/ubuntu-releases/24.04.5/SHA256SUMS"
 }
 
-# Syntax
-# https://developer.hashicorp.com/packer/docs/templates/hcl_templates/functions/contextual/vault
-locals {
-  user-ssh-password = vault("/secret/data/team00-ssh","SSHPASS")
-}
-
 variable "build_artifact_location" {
  
  # If building on your local laptop use the ../build path
   type = string
   default = "../build/"
-
 }
 
-# Syntax
+# Syntax for retrieving secrets from Vault
 # https://developer.hashicorp.com/packer/docs/templates/hcl_templates/functions/contextual/vault
+# These values retrieve the secrets from the Vault at build time
+# No value are hard coded
 locals {
-  db_user = vault("/secret/data/team00-db", "DBUSER")
+  SSH_PASSWORD = vault("/secret/data/server-ssh","SSH_PASSWORD")
+}
+
+locals {
+  SSH_USER = vault("/secret/data/server-ssh","SSH_USER")
+}
+
+locals {
+  WP_DATABASE_USER = vault("/secret/data/wordpress", "WP_DATABASE_USER")
+}
+
+locals {
+  WP_DATABASE_PASSWORD = vault("/secret/data/wordpress", "WP_DATABASE_PASSWORD")
+}
+
+locals {
+  WP_URL = vault("/secret/data/wordpress", "WP_URL")
 }

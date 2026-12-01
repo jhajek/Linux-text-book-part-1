@@ -821,8 +821,8 @@ source "virtualbox-iso" "vault-client" {
   iso_checksum            = "${var.iso_checksum}"
   iso_urls                = ["${var.iso_url}"] 
   shutdown_command        = "echo 'vagrant' | sudo -S shutdown -P now"
-  ssh_username            = "vagrant"
-  ssh_password            = "${local.user-ssh-password}"
+  ssh_username            = "${local.SSH_USER}$"
+  ssh_password            = "${local.SSH_PASSWORD}"
   ssh_timeout             = "30m"
   nic_type                = "virtio"
   chipset                 = "ich9"
@@ -839,16 +839,21 @@ source "virtualbox-iso" "vault-client" {
 
 build {
   sources = ["source.virtualbox-iso.vault-client"]
-
+  // This will pass the secrets from Vault into your shell scripts as environment variables
+  // You can access them in the provisioning shell scripts
   provisioner "shell" {
     execute_command = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
-    script          = "../scripts/post_install_ubuntu_2404_vagrant.sh"
-    environment_vars = ["WPDBUSER=${local.db_user}"]
+    script          = "../scripts/wordpress/post_install_wordpress_install_and_configure.sh"
+    environment_vars = ["WP_DATABASE-USER=${local.WP_DATABASE_USER}",
+                        "WP_DATABASE-PASSWORD=${local.WP_DATABASE_PASSWORD}",
+                        "WP_URL=${local.WP_URL}",
+                        "WP_DATABASE=${local.WP_DATABASE}"
+                        ]
   }
 
-  provisioner "shell" {
-    inline = ["echo $DBUSER", "echo $DBUSER > /home/vagrant/TEST"]
-    environment_vars = ["DBUSER=${local.db_user}"]
+ provisioner "shell" {
+    execute_command  = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
+    script           = "../scripts/wordpress/post_install_firewalld_install_and_configure.sh"
   }
 
   post-processor "vagrant" {

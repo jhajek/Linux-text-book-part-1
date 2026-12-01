@@ -30,10 +30,10 @@ source "parallels-iso" "vault-client" {
   iso_checksum            = "${var.iso_checksum}"
   iso_urls                = ["${var.iso_url}"]   
   shutdown_command        = "echo 'vagrant' | sudo -S shutdown -P now"
+  ssh_username            = "${local.SSH_USER}"
+  ssh_password            = "${local.SSH_PASSWORD}"
   ssh_wait_timeout        = "1800s"
-  ssh_password            = "${local.user-ssh-password}"
   ssh_timeout             = "20m"
-  ssh_username            = "vagrant"
   parallels_tools_mode    = "upload"
   ssh_handshake_attempts  = "300"
   # Hint to fix the problem of "initramfs unpacking failed" error
@@ -48,14 +48,18 @@ build {
   sources = ["source.parallels-iso.vault-client"]
 
   provisioner "shell" {
-    execute_command = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
-    script          = "../scripts/post_install_ubuntu_2404_vagrant.sh"
-    environment_vars = ["DBUSER=${local.db_user}"]
+    execute_command  = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
+    script           = "../scripts/wordpress/post_install_wordpress_install_and_configure.sh"
+    environment_vars = ["WP_DATABASE-USER=${local.WP_DATABASE_USER}",
+                        "WP_DATABASE-PASSWORD=${local.WP_DATABASE_PASSWORD}",
+                        "WP_URL=${local.WP_URL}",
+                        "WP_DATABASE=${local.WP_DATABASE}"
+                        ]
   }
-
+  
   provisioner "shell" {
-    inline = ["echo $DBUSER", "echo $DBUSER > /home/vagrant/TEST"]
-    environment_vars = ["DBUSER=${local.db_user}"]
+    execute_command  = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
+    script           = "../scripts/wordpress/post_install_firewalld_install_and_configure.sh"
   }
 
   post-processor "vagrant" {
