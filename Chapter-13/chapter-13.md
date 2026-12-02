@@ -949,7 +949,7 @@ Next we need to create user access tokens and expiration time for the secrets. T
 ```bash
 # This will create Access tokens that will be valid for only 
 # 15 days or 21600 minutes
-vault token create -ttl=21600m -policy=wordpress-secrets-permission-policy.hcl
+vault token create -ttl=21600m -policy=wordpress-policy
 ```
 
 This will generate a set of Key/Values. You will want to pay attention to the `token` value. It will look like the Initial Root Token, but will be a longer string similar to: `hvs.CAESIKEylPWlNpOTN.............................ZTRnMxY2`.  Copy this down as well. We will need this value to be configured on our host systems so that we can now remotely access our Vault over our local network.
@@ -958,11 +958,12 @@ This will generate a set of Key/Values. You will want to pay attention to the `t
 
 ```bash
 # Commands to store the secrets
-vault kv put -mount=secret wordpress WP_DATABASE_PASSWORD=letmein WP_DATABASE_USER=controller WP_DATABAS=foo WP_URL=localhost
+vault kv put -mount=secret wordpress WP_DATABASE_PASSWORD=letmein WP_DATABASE_USER=controller 
+WP_DATABASE=wp_db WP_URL=localhost
 vault kv put -mount=secret server-ssh SSH_PASS=vagrant SSH_USER=vagrant
 ```
 
-Now we can finally add our secrets. The command has a strict format. The `vault kv` tells us that this is a Key Value pair. The next part tells us that we want to mount the path `secret/` that we defined earlier in the `vault secrets enable -path` command. The next part, in this example is for a database called `team00-db` that name is the container for all the secrets you want to store or access. The following pieces are series of KV pairs of secrets. We will be accessing these secrets in another Vagrant Box we will be building.
+Now we can finally add our secrets. The command has a strict format. The `vault kv` tells us that this is a Key Value pair. The next part tells us that we want to mount the path `secret/` that we defined earlier in the `vault secrets enable -path` command. The next part, in this example is for a database called `wordpress` that name is the container for all the secrets you want to store or access. The following pieces are series of KV pairs of secrets. We will be accessing these secrets in another Vagrant Box we will be building.
 
 ### Setting Vault Environment Variables on Your Host Windows System
 
