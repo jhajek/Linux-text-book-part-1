@@ -963,7 +963,7 @@ WP_DATABASE=wp_db WP_URL=localhost
 vault kv put -mount=secret server-ssh SSH_PASS=vagrant SSH_USER=vagrant
 ```
 
-Now we can finally add our secrets. The command has a strict format. The `vault kv` tells us that this is a Key Value pair. The next part tells us that we want to mount the path `secret/` that we defined earlier in the `vault secrets enable -path` command. The next part, in this example is for a database called `wordpress` that name is the container for all the secrets you want to store or access. The following pieces are series of KV pairs of secrets. We will be accessing these secrets in another Vagrant Box we will be building.
+Now we can finally add our secrets. The `vault kv` tells us that this is a Key Value pair using the KV2 engine. The next part tells us that we want to mount the path `secret/` that we defined earlier in the `vault secrets enable -path` command. The next part, `wordpress` is the path or secret path within the KV secrets engine. The name is like a container for all the secrets you want to access. The next values are all KV pairs of secrets.
 
 ### Setting Vault Environment Variables on Your Host Windows System
 
