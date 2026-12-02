@@ -958,7 +958,7 @@ This will generate a set of Key/Values. You will want to pay attention to the `t
 
 ```bash
 # Commands to store the secrets
-vault kv put -mount=secret wordpress WP_DATABASE_PASSWORD=letmein WP_DATABASE_USER=controller 
+vault kv put -mount=secret wordpress WP_DATABASE_PASSWORD=letmein WP_DATABASE_USER=wpuser
 WP_DATABASE=wp_db WP_URL=localhost
 vault kv put -mount=secret server-ssh SSH_PASS=vagrant SSH_USER=vagrant
 ```
