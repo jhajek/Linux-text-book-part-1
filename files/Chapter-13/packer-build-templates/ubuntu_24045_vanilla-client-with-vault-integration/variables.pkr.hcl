@@ -48,3 +48,7 @@ locals {
 locals {
   WP_URL = vault("/secret/data/wordpress", "WP_URL")
 }
+
+locals {
+  WP_DATABASE = vault("/secret/data/wordpress", "WP_DATABASE")
+}
