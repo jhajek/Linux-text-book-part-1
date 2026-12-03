@@ -963,6 +963,9 @@ Following the [WordPress Blog installation instructions](https://developer.wordp
   * Using the `sed -i` command find and replace in `./wp-config.php` the place holders on line 23, 26, and 29 to match the values you set in the **Inline SQL commands** section (do use `vim` or `nano`)
   * See textbook section: **8.5.2.1** sed infile find and replace using -i
   * Use the values you created when setting up the Mariadb server 
+* Using the chown command, change the ownership of the `/var/www/html/wordpress` directory so that both the owner and the group are `www-data`, the user that Nginx and PHP run as on Ubuntu
+  * Make sure to use the -R flag to recursively change the ownership of all sub-directories and files as well
+  * Without this, WordPress can't write to its own wp-content folder, so uploading your picture in Part Two will fail
 * Install `firewalld` via the apt package manager
   * Enable and start the `firewalld` service
   * Show the `firewalld` servic status
