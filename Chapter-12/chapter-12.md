@@ -935,7 +935,7 @@ This lab will have you installing and configuring your own WordPress blog. This 
 #### Part One - WordPress Install
 
 ```bash
-# Pre-reqs needed for Debian/Ubuntu Desktop and Server
+# Pre-reqs needed for Debian/Ubuntu Desktop and Server 26.04
 sudo apt install -y nginx mariadb-server php8.5-fpm php8.5-cli php8.5-mysql php8.5-curl 
 php8.5-gd php8.5-mbstring php8.5-xml php8.5-zip
 
