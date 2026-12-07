@@ -142,6 +142,8 @@ Special thanks to those who have submitted pull requests and bug reports:
 * [probonopd](https://github.com/probonopd "GitHub profile for probonopd")
 * [daimi16](https://github.com/daimi16 "GitHub profile for daimi16")
 * [luklewluk](https://github.com/luklewluk "GitHub profile for luklewluk")
+* [kerauzimaki](https://github.com/kerauzimaki "GitHub profile for kerauzimaki")
+* [Cnidocyte-embrace](https://github.com/Cnidocyte-embrace "GitHub profile for Cnidocyte-embrace")
 
 ## Special Thanks
 
