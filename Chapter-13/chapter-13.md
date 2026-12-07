@@ -969,7 +969,17 @@ Now we can finally add our secrets. The `vault kv` tells us that this is a Key V
 
 ### Setting Vault Environment Variables on Your Host Windows System
 
-From your terminal you will need to execute the command `notepad $profile` to open your user profile and we will need to add some variables. This is the Windows equivalent of adding variables to the linux `.bashrc` file. If the `$profile` doesn't already exist you can create it with this command: `new-item -type file -path $profile`. These three values will need to added and will be determined as part of the Vault setup. You can source the changes by typing `. $profile` or you can close and reopen all of your terminal windows.
+From your terminal you will need to execute the command `notepad $profile` to open your user profile and we will need to add some variables. This is the Windows equivalent of adding variables to the linux `.bashrc` file. 
+
+If the `$profile` doesn't already exist you can create it with this command: 
+
+```powershell
+new-item -force -type file -path $profile`. 
+```
+
+This will create the .profile for you, but **be careful** if the `.profile` already exists, running this again the `-force` will overwrite the previous information and create a new file.
+
+Next we will add these three values to the `.profile`. These values come from the process to setup the vault-server vagrant box (line 35 of the Vagrantfile) and the token generated upon `vault token create...` during the Vault setup. You can source the changes by typing `. $profile` or you can close and reopen all of your terminal windows.
 
 ```powershell
 # The 192.168.56.99 is the value we set on line 35 of the 
