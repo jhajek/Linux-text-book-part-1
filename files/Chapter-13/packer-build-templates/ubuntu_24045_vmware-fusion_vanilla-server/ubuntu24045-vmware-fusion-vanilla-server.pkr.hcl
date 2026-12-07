@@ -25,25 +25,25 @@ source "vmware-iso" "ubuntu-vanilla-server" {
     "initrd /casper/initrd<enter><wait>",
     "boot<enter><wait>"
   ]
-  boot_wait         = "5s"
-  disk_size         = 35000
-  guest_os_type     = "arm-ubuntu-64"
-  firmware          = "efi"
-  http_directory    = "subiquity/http"
-  http_port_max     = 9200
-  http_port_min     = 9001
+  boot_wait            = "5s"
+  disk_size            = 35000
+  guest_os_type        = "arm-ubuntu-64"
+  firmware             = "efi"
+  http_directory       = "subiquity/http"
+  http_port_max        = 9200
+  http_port_min        = 9001
   network_adapter_type = "vmxnet3"
   disk_adapter_type    = "nvme"
-  iso_checksum      = var.iso_checksum
-  iso_urls          = [var.iso_url]
-  shutdown_command  = "echo 'vagrant' | sudo -S shutdown -P now"
-  ssh_username      = "vagrant"
-  ssh_password      = var.user-ssh-password
-  ssh_timeout       = "25m"
-  cpus              = 2
-  memory            = var.memory_amount
-  vm_name           = "ubuntu-vanilla-server-${local.timestamp}"
-  headless          = var.headless_build
+  iso_checksum         = var.iso_checksum
+  iso_urls             = [var.iso_url]
+  shutdown_command     = "echo 'vagrant' | sudo -S shutdown -P now"
+  ssh_username         = "vagrant"
+  ssh_password         = var.user-ssh-password
+  ssh_timeout          = "25m"
+  cpus                 = 2
+  memory               = var.memory_amount
+  vm_name              = "ubuntu-vanilla-server-${local.timestamp}"
+  headless             = var.headless_build
 }
 
 build {

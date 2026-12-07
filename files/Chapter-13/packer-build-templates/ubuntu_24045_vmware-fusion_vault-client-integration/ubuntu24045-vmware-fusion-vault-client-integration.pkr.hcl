@@ -50,8 +50,8 @@ build {
   sources = ["source.vmware-iso.vault-client"]
 
   provisioner "shell" {
-    execute_command  = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
-    script           = "../scripts/wordpress/post_install_wordpress_install_and_configure.sh"
+    execute_command = "echo 'vagrant' | {{ .Vars }} sudo -E -S sh '{{ .Path }}'"
+    script          = "../scripts/wordpress/post_install_wordpress_install_and_configure.sh"
     environment_vars = [
       "WP_DATABASE_USER=${local.WP_DATABASE_USER}",
       "WP_DATABASE_PASSWORD=${local.WP_DATABASE_PASSWORD}",
