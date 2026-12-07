@@ -974,7 +974,7 @@ From your terminal you will need to execute the command `notepad $profile` to op
 If the `$profile` doesn't already exist you can create it with this command: 
 
 ```powershell
-new-item -force -type file -path $profile`. 
+new-item -force -type file -path $profile`
 ```
 
 This will create the .profile for you, but **be careful** if the `.profile` already exists, running this again the `-force` will overwrite the previous information and create a new file.
