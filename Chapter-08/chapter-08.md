@@ -89,6 +89,8 @@ echo "Lincoln" >> names.txt
 # This will assign the content of each line of names.txt
 # to an array named NAMESARRAY
 NAMESARRAY=( $(cat names.txt))
+# A cleaner implementation without the caat
+NAMESARRAY=( $(< names.txt))
 
 echo ${NAMESARRAY[1]}
 # this will print out the second element of the array
@@ -162,7 +164,7 @@ echo ${2} > /home/joseph/Documents/deletion-log.txt
 echo "*********************************************************************"
 ```
 
-Positional parameters can also be redirected into a shell script with the `<` operator. Using this command: `listnames.sh $(< roster.txt)` we can take items listed on each line in a text file and they will become positional parameters automatically via the `<` redirection arrow. Let us take a look at how this works. In the `files > Chapter-08 > examples > listnames.sh` you will see the sample roster.txt and the listnames.sh which will read the names from each line and assign the content to a positional paramter. Note what happens if you run the command `./listnames.sh` without redirecting any arguments from roster.txt
+Positional parameters can also be redirected into a shell script with the `<` operator. Using this command: `listnames.sh $(< roster.txt)` we can take items listed on each line in a text file and they will become positional parameters automatically via the `<` redirection arrow. Let us take a look at how this works. In the `files > Chapter-08 > examples > listnames.sh` you will see the sample roster.txt and the listnames.sh which will read the names from each line and assign the content to a positional parameter. Note what happens if you run the command `./listnames.sh` without redirecting any arguments from roster.txt
 
 ```bash
 # This is listnames.sh
